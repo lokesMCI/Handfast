@@ -21,12 +21,17 @@ from handfast.authorization.tokens import GrantError, check_chain
 from handfast.core.canonical import action_digest
 from handfast.core.limits import passes
 from handfast.core.objects import GrantLink, Manifest, Permit
-from handfast.core.values import check_value
+from handfast.core.values import check_value, parse_quantity
 from handfast.oversight.signing import ALG, SignatureError, Trust, verify
 from handfast.profiles.envelope import VERSION
 
 MAX_LIFE = 300
+STEP_DONE = "this step was already carried out"
 MAX_CALLS = 10  # 3.x default when a permit names no number
+
+
+class _Refused(Exception):
+    pass
 
 
 @dataclass(frozen=True)
@@ -82,30 +87,42 @@ class Nonces:
         row = self.db.execute("select amount from total where task=? and name=?", (task, name)).fetchone()
         return Decimal(row[0]) if row else Decimal(0)
 
-    def claim(self, task: str, step: str, permits: list[str], sums: dict[str, Decimal]) -> bool:
-        """The step, the call counts and the sums in one transaction: all are written or none."""
+    def claim(self, task: str, step: str, permits: dict[str, int], sums: dict[str, tuple[Decimal, Decimal]]) -> str:
+        """The step, the call counts and the sums in one transaction: all are written or none.
+
+        The limits are tested again inside the transaction, so two requests at the same moment
+        cannot both take the last call. Returns "ok" or the reason."""
         try:
             self.db.execute("begin immediate")
-            try:
-                self.db.execute("insert into step values (?, ?)", (task, step))
-                for p in permits:
-                    self.db.execute(
-                        "insert into used values (?, ?, 1) on conflict(task, permit) do update set calls = calls + 1",
-                        (task, p),
-                    )
-                for name, amount in sums.items():
-                    self.db.execute(
-                        "insert into total values (?, ?, ?) "
-                        "on conflict(task, name) do update set amount = excluded.amount",
-                        (task, name, str(self.total(task, name) + amount)),
-                    )
-                self.db.execute("commit")
-                return True
-            except Exception:
-                self.db.execute("rollback")
-                return False
         except sqlite3.Error:
-            return False
+            return "the record could not be written"
+        try:
+            if self.seen_step(task, step):
+                raise _Refused(STEP_DONE)
+            self.db.execute("insert into step values (?, ?)", (task, step))
+            for p, most in permits.items():
+                if self.calls(task, p) >= most:
+                    raise _Refused("no call left for this tool")
+                self.db.execute(
+                    "insert into used values (?, ?, 1) on conflict(task, permit) do update set calls = calls + 1",
+                    (task, p),
+                )
+            for name, (amount, limit) in sums.items():
+                new = self.total(task, name) + amount
+                if new > limit:
+                    raise _Refused("not enough left")
+                self.db.execute(
+                    "insert into total values (?, ?, ?) on conflict(task, name) do update set amount = excluded.amount",
+                    (task, name, str(new)),
+                )
+            self.db.execute("commit")
+            return "ok"
+        except _Refused as e:
+            self.db.execute("rollback")
+            return str(e)
+        except Exception:
+            self.db.execute("rollback")
+            return "the record could not be written"
 
 
 class Verifier:
@@ -188,26 +205,38 @@ class Verifier:
         if self.nonces.seen_step(task, act["step"]):
             return Outcome(False, "G6", "this step was already carried out", replay=True)
         unattended = True
-        used: list[str] = []
-        sums: dict[str, Decimal] = {}
+        used: dict[str, int] = {}
+        sums: dict[str, tuple[Decimal, Decimal]] = {}
         need: set[str] = set(m.checks) if m else set()
         for link in links:  # every link must allow this exact call, and have a call left
             fits = [(i, p) for i, p in enumerate(link.permits) if p.tool == tool and self._fits(p, m, args)]
             if not fits:
                 return Outcome(False, "G3", f"grant {link.id} does not allow this call")
-            left = [(i, p) for i, p in fits if self.nonces.calls(task, f"{link.id}#{i}") < self._max_calls(p)]
-            if not left:
-                return Outcome(False, "G6", f"grant {link.id} has no call left for this tool")
-            i, p = left[0]
-            used.append(f"{link.id}#{i}")
-            for arg, limit in p.sum_max.items():
-                name = f"{link.id}#{i}:{arg}"
-                amount = Decimal(str(args.get(arg, "0")))
-                if amount < 0 or self.nonces.total(task, name) + amount > Decimal(limit):
-                    return Outcome(False, "G6", f"grant {link.id} has not enough left for {arg}")
-                sums[name] = amount
-            if p.draws or link.budgets:
-                return Outcome(False, "G6", "a shared budget cannot be checked on this side")
+            pick, why = None, f"grant {link.id} has no call left for this tool"
+            for i, p in fits:  # the first permit that still has a call and enough left
+                if self.nonces.calls(task, f"{link.id}#{i}") >= self._max_calls(p):
+                    continue
+                if p.draws:
+                    why = "a shared budget cannot be checked on this side"
+                    continue
+                mine: dict[str, tuple[Decimal, Decimal]] = {}
+                for arg, limit in p.sum_max.items():
+                    unit = m.units.get(arg) if m else None
+                    q, lim = parse_quantity(args.get(arg, 0), unit), parse_quantity(limit, unit)
+                    if q is None or lim is None or q.unit != lim.unit or q.amount < 0:
+                        return Outcome(False, "G0", f"{arg} is summed and needs an amount in one unit")
+                    if self.nonces.total(task, f"{link.id}#{i}:{arg}") + q.amount > lim.amount:
+                        why = f"grant {link.id} has not enough left for {arg}"
+                        break
+                    mine[f"{link.id}#{i}:{arg}"] = (q.amount, lim.amount)
+                else:
+                    pick = (i, p)
+                    break
+            if pick is None:
+                return Outcome(False, "G6", why)
+            i, p = pick
+            used[f"{link.id}#{i}"] = self._max_calls(p)
+            sums.update(mine)
             need |= set(p.checks)
             unattended = unattended and p.unattended
         for name in sorted(need):
@@ -227,8 +256,9 @@ class Verifier:
             return Outcome(False, "G1", "the task was stopped")
         if not self.nonces.use(task, body["nonce"], body["exp"]):
             return Outcome(False, "G1", "this envelope was used before")
-        if not self.nonces.claim(task, act["step"], used, sums):
-            return Outcome(False, "G6", "this step was already carried out", replay=True)
+        claimed = self.nonces.claim(task, act["step"], used, sums)
+        if claimed != "ok":
+            return Outcome(False, "G6", claimed, replay=claimed == STEP_DONE)
         duties = tuple({**d, "state": "unobserved"} for d in body.get("duties", []))
         return Outcome(True, body=body, links=tuple(links), duties=duties)
 

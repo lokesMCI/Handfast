@@ -282,3 +282,31 @@ def test_verifier_lets_plain_content_through_and_mcp_runs_a_step_once() -> None:
         p = SimpleNamespace(name="mail.send", arguments=args, meta=client_meta(token()))
         asyncio.run(mw.on_call_tool(None, p, call_next))
     assert ran == ["mail.send"]
+
+
+def test_verifier_sums_with_units_and_recounts_inside_the_claim() -> None:
+    """Second review: amounts with a currency, a second permit with funds, an unrelated shared budget, a race."""
+    from decimal import Decimal
+
+    man = {"bank.pay": {"args": {"payee": "control", "amount": "control"}, "class": "R1", "destination": "arg:payee"}}
+    base = {"payee": eq("acct:hosting"), "amount": max_("500.00 EUR")}
+    small = Permit(tool="bank.pay", args=base, sum_max={"amount": "100.00 EUR"}, unattended=True)
+    large = Permit(tool="bank.pay", args=base, sum_max={"amount": "900.00 EUR"}, unattended=True)
+    issuer, agent = Signer.generate("org"), Signer.generate("agent")
+    g = Guard(Charter(task_id="t4", permits=(small, large), budgets={"other": "5.00"}), man)
+    root = issue_grant(g.state.chains["root"][0], issuer, agent.public()["jwk"])
+    v = Verifier(AUD, Trust(issuer), manifests=man)
+    import time
+
+    def send(amount: str, step: str) -> Any:
+        args = {"payee": "acct:hosting", "amount": amount}
+        res = g.check_call("bank.pay", args, step_key=step)
+        assert res.action is not None, res.explain()
+        return v.check(seal(res.action, [root], agent, audience=AUD, now=time.time()), "bank.pay", args)
+
+    assert send("80.00 EUR", "a").ok  # on the small permit
+    assert send("300.00 EUR", "b").ok  # the small one is short, the large one has funds
+    assert send("80.00", "c").rule == "G0"  # no unit: cannot be summed
+    assert v.nonces.claim("t4", "x", {"root#0": 1}, {}) == "no call left for this tool"  # tested again in the claim
+    assert v.nonces.claim("t4", "y", {}, {"root#1:amount": (Decimal("700"), Decimal("900"))}) == "not enough left"
+    assert not v.nonces.seen_step("t4", "x") and not v.nonces.seen_step("t4", "y")
