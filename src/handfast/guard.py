@@ -852,8 +852,13 @@ class Guard:
             r = result.receipt.model_copy(
                 update={"id": new_id("rc"), "outcome": outcome, "at": self.clock(), "prev": self.state.last_receipt}
             )
+            head = self.state.last_receipt
             self.state.last_receipt = record_hash(r)
             self.state.receipts.append(r)
+            if not self._persist(self.state.receipts):  # not written: the chain must not point at it
+                self.state.last_receipt = head
+                self.state.receipts = [x for x in self.state.receipts if x.id != r.id]
+            return
         self._persist(self.state.receipts)
 
     def run(self, tool: str, args: Mapping[str, Any], fn: Callable[..., Any], **kw: Any) -> tuple[Result, Any]:
