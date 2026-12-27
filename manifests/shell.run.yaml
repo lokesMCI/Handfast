@@ -1,0 +1,8 @@
+# A shell command can do anything, so it is opaque: strictest class, never unattended.
+tool: shell.run
+args: {command: control, cwd: control}
+class: R3
+opaque: true
+egress: true
+destination: "arg:command"
+output_labels: {"*": untrusted}

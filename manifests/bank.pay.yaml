@@ -1,0 +1,9 @@
+# Payments (mock). Never connect this manifest to a real bank without review.
+tool: bank.pay
+args: {payee: control, currency: control, amount: control, invoice: control, note: content}
+class: R3
+egress: true
+destination: "arg:payee"
+refs: [invoice]
+output_labels: {confirmation: vouched, "*": untrusted}
+checks: [vendor_verified]

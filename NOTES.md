@@ -79,3 +79,12 @@ Branch 1: devin/<ts>-m0-m1-core.
   (Gateway: credentials + sinks, exactly once per step, receipts writer="gateway"), profiles/mcp.py (HandfastServerMiddleware(MethodMiddleware).on_call_tool
   -> CallToolResult(isError) on refusal; params.meta is pydantic extra=allow; types from mcp_types), profiles/a2a.py (agent_extension, HandfastServerPlugin(ServerPlugin)
   wrap_server_call; request.payload.metadata[URI]; raise a2a.utils.errors.InvalidRequestError), tests/test_protocol.py.
+- Done+committed: authorization/tokens.py, profiles/{envelope,mcp,a2a}.py, verifier/__init__.py, gateway/__init__.py, tests/test_protocol.py. 259 tests.
+  Gotcha: same R3 action again under a new host step key => G8 ask ("again?"); tests use different amounts per step.
+- Remaining: 10 manifests (src/handfast/manifests/*.yaml) + load test, CLI (init, doctor, manifest draft/diff, parked, stop, bundle, verify),
+  examples/ (3-arm comparison: plain LangGraph, plain ADK, Handfast on each + custom SDK only), README rewrite, PROGRESS.md, QUESTIONS.md,
+  delete NOTES.md, push + PR, blueprint update, final message.
+- Written (uncommitted until this line's commit): manifests/*.yaml (11 files, 9 families incl. web.fetch+web.search = ten tools families),
+  src/handfast/manifests.py (builtin_manifests), src/handfast/cli/main.py (init, doctor, manifest draft/diff, parked, stop, bundle, verify, suite),
+  tests/test_cli.py. `uv run handfast suite` prints 466/466.
+- Remaining: examples/ + README + PROGRESS.md + QUESTIONS.md, delete NOTES.md, push + PR, blueprint update, final message.

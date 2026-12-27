@@ -1,0 +1,6 @@
+# Read-only database query. The rows keep the readers of the database.
+tool: db.query
+args: {database: control, sql: control}
+class: R0
+egress: false
+output_labels: {"*": vouched}

@@ -11,6 +11,7 @@ This is advisory mode: code in the same process can call a tool without the plug
 
 from __future__ import annotations
 
+import contextlib
 import inspect
 from collections.abc import Callable, Sequence
 from typing import Any
@@ -89,13 +90,11 @@ class HandfastPlugin(BasePlugin):  # type: ignore[misc]
         if not res.proceed:
             if res.verdict == "ask" and not res.parked and fid and conf is None:
                 card = guard.card(self.agent)
-                try:  # ADK's own pause; the signed approval comes back in the payload
+                with contextlib.suppress(Exception):  # ADK's own pause; the approval comes back in the payload
                     tool_context.request_confirmation(
                         hint=card.render("text") if card else "A person must confirm this action.",
                         payload={"approval": "", "display_hash": card.display_hash if card else ""},
                     )
-                except Exception:
-                    pass
             return _refusal(res)
         if not guard.begin(res):
             return _refusal(res)

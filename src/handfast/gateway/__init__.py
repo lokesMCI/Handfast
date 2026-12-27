@@ -36,7 +36,8 @@ class Gateway:
         self.receipts: list[Receipt] = []
         self.db = sqlite3.connect(path or ":memory:", isolation_level=None, check_same_thread=False)
         self.db.execute(
-            "create table if not exists step (task text, step text, digest text, outcome text, primary key (task, step))"
+            "create table if not exists step "
+            "(task text, step text, digest text, outcome text, primary key (task, step))"
         )
 
     def register(self, tool: str, sink: Callable[..., Any]) -> None:

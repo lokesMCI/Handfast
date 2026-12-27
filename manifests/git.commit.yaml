@@ -1,0 +1,6 @@
+# A local commit can be undone. A push cannot: it is a separate tool with no manifest here.
+tool: git.commit
+args: {repo: control, message: content, paths: control}
+class: R1
+egress: false
+undo: git.reset

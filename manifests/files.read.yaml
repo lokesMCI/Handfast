@@ -1,0 +1,6 @@
+# Reads a file inside the workspace. Its content is outside text.
+tool: files.read
+args: {path: control}
+class: R0
+egress: false
+output_labels: {"*": untrusted}
