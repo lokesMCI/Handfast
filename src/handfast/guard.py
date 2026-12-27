@@ -178,6 +178,7 @@ class Guard:
         self.ask_handler: Callable[[Any], Any] | None = None
         self.status: Callable[[], bool] = lambda: True
         self._n = 0
+        self._live: dict[str, tuple[str, dict[str, Any]]] = {}
         try:
             loaded = self.store.load(charter.task_id)
         except Exception:
@@ -780,12 +781,22 @@ class Guard:
         if not self._persist([]):
             st.sent.pop()
             return False
+        self._live[a.step_key] = (a.tool, {k: self.resolve(v)[0] for k, v in a.args.items()})
         return True
+
+    def started(self, tool: str, args: Mapping[str, Any]) -> bool:
+        """True if exactly this call (same tool, same values) was allowed and is running now.
+        The second check at the tool uses it: changed arguments are judged again."""
+        mine = {k: self.resolve(v)[0] for k, v in args.items()}
+        m = self.manifests.get(tool)
+        full = {**(m.defaults if m else {}), **mine}
+        return any(t == tool and (a in (mine, full)) for t, a in self._live.values())
 
     def finish(self, result: Result, outcome: Literal["done", "failed", "unknown", "pending"] = "done") -> None:
         a = result.action
         if a is None:
             return
+        self._live.pop(a.step_key, None)
         for s in self.state.sent:
             if s.step_key == a.step_key:
                 s.outcome = outcome

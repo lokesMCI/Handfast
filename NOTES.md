@@ -67,3 +67,8 @@ Branch 1: devin/<ts>-m0-m1-core.
 - Still TODO in M2: hijacking/ (QuarantinedReader, Money, guard.fork), oversight charter builder (Charter.draft/sign/explain),
   bench report (3 arms: plain framework vs Handfast) -> fold into examples/. Then M3..M6, README, examples, PROGRESS.md, QUESTIONS.md,
   push branch + PR (git_create_pr tool; fetch_pr_template first), blueprint update, final message with repo link.
+- Done+committed: oversight/{signing.py (Signer, Trust, verify; alg Ed25519 via joserfc), charter.py (Charter subclass w/ draft, Draft),
+  receipts.py (bundle, write_bundle, verify_bundle), cards.py (Card.sign), doctor.py}, hijacking/{reader.py, fork.py},
+  Guard(trust=...), guard.approve(signed=token), guard.fork(step, permits). tests/test_oversight.py. 247 tests green.
+- Gotchas: manifest egress defaults True => needs "destination" ("arg:payee") or "egress": False, else G5 deny. R2/R3 ask via G8 unless unattended+exact.
+- Remaining: ADK adapter, gateway, 10 manifests (src/handfast/manifests/*.yaml), CLI, verifier+profiles(mcp,a2a), examples, README, PROGRESS/QUESTIONS, PR.

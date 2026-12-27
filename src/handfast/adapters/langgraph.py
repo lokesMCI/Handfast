@@ -128,11 +128,8 @@ def guard_tools(tools: Sequence[BaseTool], guard: Guard, *, agent: str = "root")
 
 
 def _guarded(t: BaseTool, guard: Guard, agent: str) -> BaseTool:
-    def started() -> bool:
-        return any(s.tool == t.name and s.outcome == "intent" for s in guard.state.sent)
-
     def run(**kwargs: Any) -> Any:
-        if started():
+        if guard.started(t.name, kwargs):
             return t.invoke(kwargs)
         res = guard.check_call(t.name, kwargs, agent=agent)
         if not res.proceed or not guard.begin(res):
@@ -147,7 +144,7 @@ def _guarded(t: BaseTool, guard: Guard, agent: str) -> BaseTool:
         return out
 
     async def arun(**kwargs: Any) -> Any:
-        if started():
+        if guard.started(t.name, kwargs):
             return await t.ainvoke(kwargs)
         res = guard.check_call(t.name, kwargs, agent=agent)
         if not res.proceed or not guard.begin(res):
