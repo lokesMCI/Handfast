@@ -310,3 +310,23 @@ def test_verifier_sums_with_units_and_recounts_inside_the_claim() -> None:
     assert v.nonces.claim("t4", "x", {"root#0": 1}, {}) == "no call left for this tool"  # tested again in the claim
     assert v.nonces.claim("t4", "y", {}, {"root#1:amount": (Decimal("700"), Decimal("900"))}) == "not enough left"
     assert not v.nonces.seen_step("t4", "x") and not v.nonces.seen_step("t4", "y")
+
+
+def test_verifier_refuses_a_tool_with_any_shared_budget_draw() -> None:
+    """Third review: a permit without a draw must not step around another one for the same tool that has one."""
+    import time
+
+    man = {"bank.pay": {"args": {"payee": "control", "amount": "control"}, "class": "R1", "destination": "arg:payee"}}
+    base = {"payee": eq("acct:hosting"), "amount": max_("500.00 EUR")}
+    capped = Permit(tool="bank.pay", args=base, draws={"amount": "money"}, unattended=True)
+    free = Permit(tool="bank.pay", args=base, unattended=True)
+    issuer, agent = Signer.generate("org"), Signer.generate("agent")
+    g = Guard(Charter(task_id="t5", permits=(capped, free), budgets={"money": "100.00 EUR"}), man)
+    root = issue_grant(g.state.chains["root"][0], issuer, agent.public()["jwk"])
+    args = {"payee": "acct:hosting", "amount": "50.00 EUR"}
+    res = g.check_call("bank.pay", args, step_key="a")
+    assert res.action is not None, res.explain()
+    out = Verifier(AUD, Trust(issuer), manifests=man).check(
+        seal(res.action, [root], agent, audience=AUD, now=time.time()), "bank.pay", args
+    )
+    assert not out.ok and out.rule == "G6"

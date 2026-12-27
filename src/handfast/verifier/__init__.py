@@ -212,12 +212,11 @@ class Verifier:
             fits = [(i, p) for i, p in enumerate(link.permits) if p.tool == tool and self._fits(p, m, args)]
             if not fits:
                 return Outcome(False, "G3", f"grant {link.id} does not allow this call")
+            if any(p.draws for p in link.permits if p.tool == tool):  # as the local gate: any draw for this tool
+                return Outcome(False, "G6", "a shared budget cannot be checked on this side")
             pick, why = None, f"grant {link.id} has no call left for this tool"
             for i, p in fits:  # the first permit that still has a call and enough left
                 if self.nonces.calls(task, f"{link.id}#{i}") >= self._max_calls(p):
-                    continue
-                if p.draws:
-                    why = "a shared budget cannot be checked on this side"
                     continue
                 mine: dict[str, tuple[Decimal, Decimal]] = {}
                 for arg, limit in p.sum_max.items():
