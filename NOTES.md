@@ -72,3 +72,10 @@ Branch 1: devin/<ts>-m0-m1-core.
   Guard(trust=...), guard.approve(signed=token), guard.fork(step, permits). tests/test_oversight.py. 247 tests green.
 - Gotchas: manifest egress defaults True => needs "destination" ("arg:payee") or "egress": False, else G5 deny. R2/R3 ask via G8 unless unattended+exact.
 - Remaining: ADK adapter, gateway, 10 manifests (src/handfast/manifests/*.yaml), CLI, verifier+profiles(mcp,a2a), examples, README, PROGRESS/QUESTIONS, PR.
+- Done+committed M4: adapters/adk.py (HandfastPlugin, guard_tools, wrap_session_service), bench/fake_adk.py (ScriptedLlm, run_adk),
+  tests/adapters/test_adk.py. guard.started(tool,args) used by both guard_tools. 253 tests.
+- IN PROGRESS (M3/M5/M6): authorization/tokens.py (issue_grant, check_chain; JWS chain, grant embedded as JSON string because floats),
+  profiles/envelope.py (seal, URI, MCP_KEY), verifier/__init__.py (Verifier.check(token, tool, args) -> Outcome), gateway/__init__.py
+  (Gateway: credentials + sinks, exactly once per step, receipts writer="gateway"), profiles/mcp.py (HandfastServerMiddleware(MethodMiddleware).on_call_tool
+  -> CallToolResult(isError) on refusal; params.meta is pydantic extra=allow; types from mcp_types), profiles/a2a.py (agent_extension, HandfastServerPlugin(ServerPlugin)
+  wrap_server_call; request.payload.metadata[URI]; raise a2a.utils.errors.InvalidRequestError), tests/test_protocol.py.
