@@ -330,3 +330,22 @@ def test_verifier_refuses_a_tool_with_any_shared_budget_draw() -> None:
         seal(res.action, [root], agent, audience=AUD, now=time.time()), "bank.pay", args
     )
     assert not out.ok and out.rule == "G6"
+
+
+def test_a_child_permit_that_does_not_fit_cannot_block_with_its_budget() -> None:
+    """Fourth review: below the root only a permit that covers the call counts for a shared budget."""
+    w = World()
+    helper = Signer.generate("helper")
+    root = w.guard.state.chains["root"][0]
+    small = PAY.model_copy(update={"args": {**PAY.args, "amount": max_("10.00")}, "draws": {"amount": "money"}})
+    free = PAY.model_copy(update={"args": {**PAY.args, "amount": max_("100.00")}})
+    child = root.model_copy(update={"id": "h", "parent": root.id, "holder": "helper", "permits": (small, free)})
+    grants = [w.root, issue_grant(child, w.agent, helper.public()["jwk"], parent=w.root)]
+
+    def send(amount: str, step: str) -> Any:
+        args = {**ARGS, "amount": amount}
+        return w.verifier.check(w.envelope(args, step=step, signer=helper, grants=grants), "bank.pay", args)
+
+    assert send("50.00", "c1").ok, send("50.00", "c1x").reason  # only the free permit covers it
+    out = send("5.00", "c2")  # the budgeted permit covers it too: cannot be checked here
+    assert not out.ok and out.rule == "G6"

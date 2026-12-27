@@ -26,7 +26,7 @@ open readings of the specification are in [`QUESTIONS.md`](QUESTIONS.md).
 ```bash
 git clone https://github.com/lokesMCI/Handfast && cd Handfast
 uv sync --all-extras          # Python 3.12
-uv run pytest -q              # 275 tests, no network, no keys
+uv run pytest -q              # 276 tests, no network, no keys
 uv run handfast suite         # 466/466 decisions of the specification's suite
 ```
 
