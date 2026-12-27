@@ -6,6 +6,8 @@ Adapters call ``check`` before a tool starts, ``begin`` just before the effect a
 
 from __future__ import annotations
 
+import asyncio
+import inspect
 import re
 import time
 from collections.abc import Callable, Iterable, Mapping
@@ -178,6 +180,7 @@ class Guard:
         self.ask_handler: Callable[[Any], Any] | None = None
         self.status: Callable[[], bool] = lambda: True
         self._n = 0
+        self._asking = False
         self._live: dict[str, tuple[str, dict[str, Any]]] = {}
         try:
             loaded = self.store.load(charter.task_id)
@@ -418,7 +421,9 @@ class Guard:
                 st.calls[_key(key)] = st.calls.get(_key(key), 0) + 1
             for skey, amt in d.reserve_sums:
                 st.sums[_key(skey)] = str(Decimal(st.sums.get(_key(skey), "0")) + amt)
-            st.pending.pop(agent, None)
+            mine = st.pending.get(agent)
+            if mine is not None and mine.digest == digest:
+                st.pending.pop(agent, None)
         if d.ask_rules and a is not None:
             st.asks += 1
             if d.tainted:
@@ -477,6 +482,18 @@ class Guard:
         st.receipts.append(r)
         return r
 
+    def _sync(self) -> None:
+        """Another process (the CLI, an approval service) may have written since: read the durable record."""
+        if self._broken or not getattr(self.store, "durable", False):
+            return
+        try:
+            loaded = self.store.load(self.charter.task_id)
+        except Exception:
+            self._broken = True
+            return
+        if loaded is not None:
+            self.state = loaded
+
     def _all_receipts(self, st: State) -> list[Receipt]:
         try:
             return [*self.store.receipts(st.task), *st.receipts]
@@ -501,6 +518,7 @@ class Guard:
     def check_call(self, tool: str | Call, args: Mapping[str, Any] | None = None, **kw: Any) -> Result:
         """Judge one tool call. Never raises: an error inside is a deny (fail closed)."""
         call = tool if isinstance(tool, Call) else Call(tool=tool, args=args or {}, **kw)
+        self._sync()
         if self._broken:
             return self._refuse(call.tool, "the store could not be read", "G1")
         t0 = time.monotonic()
@@ -520,24 +538,50 @@ class Guard:
         res = self._result(d, r)
         if res.verdict == "ask":
             res.card = self.card(call.agent)
+            if self.ask_handler is not None and not res.parked and not self._asking:
+                return self._ask(call, res)
+        return res
+
+    def _ask(self, call: Call, res: Result) -> Result:
+        """Hand the card to the application's approval flow. Only a signed approval that verifies counts."""
+        self._asking = True
+        try:
+            got = self.ask_handler(res.card) if self.ask_handler else None
+            if inspect.isawaitable(got):
+                try:
+                    asyncio.get_running_loop()
+                except RuntimeError:
+                    got = asyncio.run(got)  # type: ignore[arg-type]
+                else:  # inside a running loop the host's own pause carries the approval
+                    getattr(got, "close", lambda: None)()
+                    got = None
+            if isinstance(got, str) and self.approve(agent=call.agent, signed=got) is not None:
+                return self.check_call(call)
+        except Exception:
+            pass  # a failed approval flow is no approval
+        finally:
+            self._asking = False
         return res
 
     def check_batch(self, calls: list[Call]) -> list[Result]:
         """All calls of one model turn, judged on one copy of the budgets (3.7, F2.5-c)."""
+        self._sync()
         if self._broken:
             return [self._refuse(c.tool, "the store could not be read", "G1") for c in calls]
         try:
             now = self.clock()
             trial = self.state.model_copy(deep=True)
             ds = []
+            made: list[Receipt] = []
+            t0 = time.monotonic()
             for c in calls:
                 d = self._judge(trial, c, now)
-                self._commit(trial, d, now, c.tool)
+                made.append(self._commit(trial, d, now, c.tool))
                 ds.append(d)
             overall = strictest([d.verdict for d in ds])
             if overall == "allow":
                 work = trial
-                out = [self._result(d, r) for d, r in zip(ds, trial.receipts[-len(ds) :], strict=True)]
+                out = [self._result(d, r) for d, r in zip(ds, made, strict=True)]
             else:
                 work = self.state.model_copy(deep=True)
                 out = []
@@ -554,6 +598,8 @@ class Guard:
                         ]
                         d.ask_rules = []
                     out.append(self._result(d, self._commit(work, d, now, c.tool)))
+            if time.monotonic() - t0 > GATE_TIMEOUT:
+                return [self._refuse(c.tool, "the gate took too long") for c in calls]
         except Exception as e:
             return [self._refuse(c.tool, f"gate error: {type(e).__name__}: {e}") for c in calls]
         old, self.state = self.state, work
@@ -590,6 +636,7 @@ class Guard:
 
         With ``signed`` (a token made by ``Card.sign`` on the person's side) the approver's name and
         level come from the verified key, not from the caller."""
+        self._sync()
         p = self.state.pending.get(agent)
         if signed is not None:
             from handfast.oversight.signing import SignatureError, verify
@@ -621,6 +668,7 @@ class Guard:
             approver=by,
             signer_level=signer_level,
             expires_at=self.clock() + ttl,
+            signature=signed or "",
         )
         self.state.approvals.append(ap)
         return ap if self._persist([]) else None
@@ -800,7 +848,13 @@ class Guard:
         for s in self.state.sent:
             if s.step_key == a.step_key:
                 s.outcome = outcome
-        self._persist([])
+        if result.receipt is not None:  # the outcome goes into the chain, so the evidence shows it
+            r = result.receipt.model_copy(
+                update={"id": new_id("rc"), "outcome": outcome, "at": self.clock(), "prev": self.state.last_receipt}
+            )
+            self.state.last_receipt = record_hash(r)
+            self.state.receipts.append(r)
+        self._persist(self.state.receipts)
 
     def run(self, tool: str, args: Mapping[str, Any], fn: Callable[..., Any], **kw: Any) -> tuple[Result, Any]:
         """Check, then call ``fn(**args)`` only if allowed. Returns (result, output or None)."""

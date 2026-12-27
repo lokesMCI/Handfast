@@ -1,6 +1,6 @@
 # Progress
 
-Checks at the last update: `ruff` clean, `mypy --strict` clean on `src/handfast`, 264 tests pass,
+Checks at the last update: `ruff` clean, `mypy --strict` clean on `src/handfast`, 273 tests pass,
 suite 466/466 decisions equal to `rules_give`.
 
 | Milestone | State | What is there | What is thin or missing |

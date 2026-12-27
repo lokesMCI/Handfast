@@ -96,8 +96,15 @@ def verify_bundle(b: dict[str, Any] | str | Path, trust: Trust | None = None) ->
     digests = {r.digest for r in receipts}
     for a in approvals:
         where = "matches a recorded action" if a.digest in digests else "no matching action"
-        level = "ABSENT" if a.signer_level == "none" else "shown"
-        note = "unsigned, " if a.signer_level == "none" else f"signed ({a.signer_level}), "
+        level, note = "ABSENT", "unsigned, "
+        if a.signature:
+            try:
+                v = same_payload(a.signature, trust, "approval", {"digest": a.digest, "display_hash": a.display_hash})
+                level, note = "shown", f"signed by {v.name} ({v.level}), "
+            except SignatureError as e:
+                level, note = "BROKEN", f"{e}, "
+        elif a.signer_level != "none":
+            note = f"recorded as signed ({a.signer_level}) but the signature is not in this record, "
         lines.append(Line(f"approval {a.id[:10]}", f"by {a.approver}: {note}{where}", level))
     for r in receipts:
         if r.verdict == "allow" and r.outcome != "none":

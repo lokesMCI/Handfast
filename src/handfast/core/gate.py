@@ -122,6 +122,8 @@ def effect_class(m: Manifest, args: Mapping[str, Any], now: float, payload_publi
 
 
 def _covers(p: Permit, m: Manifest, args: Mapping[str, Any]) -> bool:
+    if set(p.args) - set(args):  # a limit with no value to test is not met
+        return False
     for k, v in args.items():
         lim = p.args.get(k)
         if lim is None:

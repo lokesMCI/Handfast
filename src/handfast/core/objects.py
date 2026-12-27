@@ -288,6 +288,7 @@ class Approval(_Model):
     signer_level: SignerLevel = "none"
     expires_at: float
     exception: bool = False
+    signature: str = ""  # the approver's token, kept so the evidence can be checked later
 
 
 class Reason(_Model):
