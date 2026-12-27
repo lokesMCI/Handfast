@@ -722,8 +722,6 @@ class Guard:
         a = result.action
         if a is None or not result.allowed:
             return self.mode == "shadow"
-        if result.replay:
-            return False  # same step: the first receipt stands, no second effect
         st, now = self.state, self.clock()
         chain = st.chains.get(a.holder, ())
         dead = (

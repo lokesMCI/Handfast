@@ -57,3 +57,13 @@ Branch 1: devin/<ts>-m0-m1-core.
 - Tests: tests/core/test_core.py, tests/test_guard.py, tests/suite/test_suite.py.
 - Result.message is the only model-visible text (fixed strings). Guard.run(tool,args,fn) = check+begin+fn+finish.
 - Manifest.destination: None | "arg:<name>" | constant. Manifest dict form: {"args":{name:role},"class":"R3",...}.
+- Committed 7899aa4 on local branch devin/*-m0-m1-core (not pushed yet). ruff line-length 120. ruff+mypy+pytest(234) green.
+- Next: M2 LangGraph adapter (read installed source in .venv first: langchain/agents/middleware/types.py wrap_tool_call).
+- M2 in progress: src/handfast/adapters/langgraph.py (HandfastMiddleware after_model batch + wrap_tool_call/awrap, guard_tools,
+  wrap_store, wrap_saver), src/handfast/bench/fake.py (ScriptedModel, calls()), tests/adapters/test_langgraph.py (7 tests).
+  Guard.begin() now allows a replay result if no Sent row exists (batch judged in after_model, started in wrap_tool_call).
+  Gotcha: tainted context + R3 + amount limited by max (not eq) => G8 ask even if unattended (spec "exact" rule). Tests/examples
+  must expect ask -> guard.approve("alice") -> retry same step, or use eq limits / a clean guard.session().
+- Still TODO in M2: hijacking/ (QuarantinedReader, Money, guard.fork), oversight charter builder (Charter.draft/sign/explain),
+  bench report (3 arms: plain framework vs Handfast) -> fold into examples/. Then M3..M6, README, examples, PROGRESS.md, QUESTIONS.md,
+  push branch + PR (git_create_pr tool; fetch_pr_template first), blueprint update, final message with repo link.
