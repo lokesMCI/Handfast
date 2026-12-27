@@ -1,0 +1,59 @@
+# Working notes (builder's scratch; fold into QUESTIONS.md / PROGRESS.md, delete before final PR)
+
+User ask (overrides Prompt A stop-at-M2): build whole codebase end to end, README, tests, examples comparing
+plain LangGraph vs plain Google ADK vs Handfast SDK. No live model run without user's yes (fake model only).
+Stacked PR per milestone, never merge. Never edit spec/. uv installed via pip; `uv sync --all-extras` done.
+Branch 1: devin/<ts>-m0-m1-core.
+
+## Gate semantics (spec 03 wins; throwaway model spec/working/rule-model-throwaway.py reproduces all 466 rules_give)
+- labels: per arg = handle label or context label; allj = join(context, all arg labels); taint = allj untrusted
+  OR a permit tainted_value is used (spec: compute up front).
+- G0: None arg / unknown arg (not in manifest roles) / suite `extra` -> deny. Per link: if candidates exist and ALL
+  miss a limited arg (after defaults) -> G0 deny, stop walking chain (not "full"). Negative sum_max/draws amount -> deny.
+- no manifest -> deny G2. changed tool -> deny G2.
+- class: manifest class; effect_when (under/in on arg) overrides; R2 w/o undo or undo expired -> R3.
+- G1: any link stopped/expired -> deny; holder != agent or audience != last link audience -> deny;
+  status fault: hold if R2/R3 or lease age > 300.
+- G3: prohibit -> deny; prohibit_under any string value -> deny. Per link pick permit covering: every arg either
+  limited&passes, or unlimited & role content; rows match. None -> "outside": ask if clean, deny+park if tainted; stop walk.
+  Spec 3.2.1: several cover -> least strict result, lowest index on tie (model: first). Greedy per link.
+- G4 (full only): control arg skipped if listed (eq/in) in ROOT permit and not tainted value. Any link's limit open -> ask.
+  Else closed = leaf limit not any/open; default fill = untrusted if R0/R1 or (R2 & closed) else operator;
+  need = max fill over links; label < need -> ask. Tainted + tool in an exclusive group -> ask.
+- G6 (full): draws of chosen permits + all root permits of tool: used+val > budget -> out(ask/deny-park).
+  per link: max_calls (default 10; model only if explicit), sum_max. ledger fault: hold for R2/R3.
+  Commit only on final allow: draws (chosen permits), calls, sums per (link, permit).
+- G7: checks = chosen permits + all root permits for tool + manifest. proven but task touched a subject path -> unobserved.
+  failed -> deny; unobserved -> hold for R2/R3, allow+record for R0/R1. touched = string control args of allowed non-R0 calls.
+- G8 (full): best = narrowest link with clean=True (else root); exact = all control args eq in best & not tainted values.
+  unpinned ref -> ask. unattended ok = all chosen permits unattended and (not taint or exact) and not(opaque and not sandboxed).
+  R3 and not ok -> ask. Not full and R3 -> ask. Any open limit -> ask.
+- G5: dest None and egress -> deny. If R2/R3 or dest given: readers of allj must include dest, else:
+  ask if (full, tool not public, dest fixed by clean eq constant of root permit) else out(ask clean / deny-park tainted).
+- step replay: same step key + same digest, no deny -> allow (first receipt). R3 same fingerprint under new step -> G8 ask "again".
+- approval: unused, unexpired, same digest+step: clears listed ask reasons only. approve denied if by agent, nothing asked,
+  or approver not named in charter.approvers[tool]. ttl 600. clears = requested ∩ asked rules.
+- G9: verdict ask -> asks+1; over max_asks -> hold + G9. Per-source limit off in suite.
+- batch: judge all on one copy; if strictest != allow nothing is counted; batch verdict = strictest.
+- spawn: deny if parent stopped/expired (G1) or frozen by stop; child permit needs parent permit of same tool with every
+  child arg limited in parent & narrower, child has all parent's args; max_calls/sum_max <= parent; unattended only if parent;
+  fill not lower; checks inherited. child exp=min; clean = parent ctx not untrusted at spawn; child ctx inherits.
+- stop(branch): link stopped; freeze (parent id, tools) for re-grant.
+- mem_read with labels:false -> untrusted, readers=channel or [owner]; session by code -> clean; by model keeps taint.
+- suite loader: numbers -> decimal strings, manifest units EUR; call w/o `step` gets new key unless identical retry of pending ask.
+## Design choices to record in QUESTIONS.md
+- money unit: manifest `units` {arg: "EUR"}; budgets "500.00 EUR"; budgeted arg without unit -> G0 deny.
+- unattended condition 1 (count,total,expiry) enforced at Charter.sign, not in gate (suite cases lack them).
+- readers match destination by exact or whole-part prefix (bank:acme covers bank:acme:obj).
+- one stacked PR per milestone instead of per package.
+
+## Status log
+- M0+M1 done: core/{values,canonical,labels,limits,objects,gate,grants,state}.py, guard.py (Guard: check_call, check_batch,
+  approve, approve_parked, delegate/spawn, stop/report, begin/finish/run, observe/observe_output/handle/resolve/remember/
+  recall/session, check decorator, observe_tool/tool_changed, set_fault, receipts, doctor->oversight.doctor.diagnose (TODO)),
+  store/base.py (MemoryStore, SqliteStore; postgres stub refuses), oversight/cards.py, suite.py (World, run_case).
+- Suite: 466/466 vs rules_give, 5 reason-only diffs. Loader uses strict_again=False (the "again?" R3 rule only applies
+  to host-provided step keys; with strict_again=True C2.4-03 steps 1,3 differ) -> QUESTIONS.md.
+- Tests: tests/core/test_core.py, tests/test_guard.py, tests/suite/test_suite.py.
+- Result.message is the only model-visible text (fixed strings). Guard.run(tool,args,fn) = check+begin+fn+finish.
+- Manifest.destination: None | "arg:<name>" | constant. Manifest dict form: {"args":{name:role},"class":"R3",...}.
