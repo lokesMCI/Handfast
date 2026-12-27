@@ -70,6 +70,8 @@ class Gateway:
 
     def call(self, token: str | None, tool: str, args: Mapping[str, Any]) -> GatewayResult:
         out = self.verifier.check(token, tool, args)
+        if out.replay:
+            return GatewayResult(False, message="This step was already carried out.", replay=True, reason="same step")
         if not out.ok:
             self._receipt({}, tool, "deny", "none", "")
             return GatewayResult(False, message=out.message, reason=f"{out.rule}: {out.reason}")

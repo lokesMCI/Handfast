@@ -166,7 +166,9 @@ def test_a2a_plugin_checks_the_envelope_in_the_wrap_hook() -> None:
     root = issue_grant(g.state.chains["root"][0], issuer, agent.public()["jwk"])
     res = g.check_call(TASK_TOOL, {})
     assert res.action is not None
-    plugin = HandfastServerPlugin(Verifier("https://partner.example/a2a", Trust(issuer)))
+    own = {TASK_TOOL: {"args": {}, "class": "R1", "egress": False}}  # the receiver's own view of the tool
+    plugin = HandfastServerPlugin(Verifier("https://partner.example/a2a", Trust(issuer), manifests=own))
+    strict = HandfastServerPlugin(Verifier("https://partner.example/a2a", Trust(issuer)))  # unknown tool: strictest
 
     async def call() -> str:
         return "handled"
@@ -180,3 +182,103 @@ def test_a2a_plugin_checks_the_envelope_in_the_wrap_hook() -> None:
     assert asyncio.run(plugin.wrap_server_call(request({URI: token}), call)) == "handled"
     with pytest.raises(InvalidRequestError):
         asyncio.run(plugin.wrap_server_call(request({}), call))
+    again = seal(res.action, [root], agent, audience="https://partner.example/a2a", now=time.time())
+    for p, meta in ((strict, {URI: again}), (plugin, {URI: again})):  # no manifest; then the same step again
+        with pytest.raises(InvalidRequestError):
+            asyncio.run(p.wrap_server_call(request(meta), call))
+    cancel = SimpleNamespace(method="cancel_task", payload=SimpleNamespace(metadata={URI: again}, id="task-9"))
+    with pytest.raises(InvalidRequestError):  # a grant to send a message is not a grant to cancel a task
+        asyncio.run(plugin.wrap_server_call(cancel, call))
+
+
+def test_verifier_uses_its_own_class_counts_calls_and_needs_checks() -> None:
+    """Review findings: the sender cannot lower the class, outrun the call budget, or skip a check."""
+    w = World()
+    root = w.guard.state.chains["root"][0]
+    # 1. the sender labels a payment R0; the receiver has no stop check: its own class (R3) decides
+    res = w.guard.check_call("bank.pay", ARGS, step_key="s1")
+    assert res.action is not None
+    lowered = res.action.model_copy(update={"class_": "R0"})
+    lowered = lowered.model_copy(
+        update={
+            "digest": __import__("handfast").core.canonical.action_digest(
+                {
+                    "task": lowered.task,
+                    "action_id": lowered.action_id,
+                    "step_key": lowered.step_key,
+                    "tool": lowered.tool,
+                    "server_key": lowered.server_key,
+                    "tool_pin": lowered.tool_pin,
+                    "args": ARGS,
+                    "filled": list(lowered.filled),
+                    "destination": lowered.destination,
+                    "class": "R0",
+                    "pins": dict(lowered.pins),
+                }
+            )
+        }
+    )
+    no_stop = Verifier(AUD, Trust(w.issuer), manifests=MAN, clock=lambda: w.now)
+    out = no_stop.check(seal(lowered, [w.root], w.agent, audience=AUD, now=w.now), "bank.pay", ARGS)
+    assert not out.ok and "stop check" in out.reason
+    # 2. one call allowed by the grant: the second step is refused although the envelope is valid
+    one = root.model_copy(update={"permits": (PAY.model_copy(update={"max_calls": 1}),)})
+    g1 = issue_grant(one, w.issuer, w.agent.public()["jwk"])
+    assert w.verifier.check(w.envelope(grants=[g1]), "bank.pay", ARGS).ok
+    assert w.verifier.check(w.envelope(ARGS2, step="s2", grants=[g1]), "bank.pay", ARGS2).rule == "G6"
+    # 3. a check the grant requires must be proven on the receiving side
+    checked = root.model_copy(update={"permits": (PAY.model_copy(update={"checks": ("vendor_verified",)}),)})
+    g2 = issue_grant(checked, w.issuer, w.agent.public()["jwk"])
+    args3 = {**ARGS, "amount": "140.00"}
+    assert w.verifier.check(w.envelope(args3, step="s3", grants=[g2]), "bank.pay", args3).rule == "G7"
+    proving = Verifier(
+        AUD,
+        Trust(w.issuer),
+        status=lambda t: True,
+        checks={"vendor_verified": lambda tool, a: True},
+        clock=lambda: w.now,
+    )
+    args4 = {**ARGS, "amount": "150.00"}
+    assert proving.check(w.envelope(args4, step="s4", grants=[g2]), "bank.pay", args4).ok
+    # 4. a grant made for another service stays unusable after it is handed on
+    other = issue_grant(
+        root.model_copy(update={"audience": "https://other.example"}), w.issuer, w.agent.public()["jwk"]
+    )
+    helper = Signer.generate("helper")
+    child = GrantLink(id="h", task="t1", parent="root", holder="helper", audience=AUD, expires_at=4000, permits=(PAY,))
+    handed = issue_grant(child, w.agent, helper.public()["jwk"], parent=other)
+    args5 = {**ARGS, "amount": "160.00"}
+    res5 = w.guard.check_call("bank.pay", args5, step_key="s5")
+    assert res5.action is not None
+    t5 = seal(res5.action, [other, handed], helper, audience=AUD, now=w.now)
+    assert "audience" in w.verifier.check(t5, "bank.pay", args5).reason
+
+
+def test_verifier_lets_plain_content_through_and_mcp_runs_a_step_once() -> None:
+    from handfast.profiles.mcp import HandfastServerMiddleware, client_meta
+
+    man = {"mail.send": {"args": {"to": "control", "body": "content"}, "class": "R1", "destination": "arg:to"}}
+    permit = Permit(tool="mail.send", args={"to": eq("boss@example.com")}, unattended=True)
+    issuer, agent = Signer.generate("org"), Signer.generate("agent")
+    g = Guard(Charter(task_id="t3", permits=(permit,)), man)
+    root = issue_grant(g.state.chains["root"][0], issuer, agent.public()["jwk"])
+    args = {"to": "boss@example.com", "body": "hello"}
+    res = g.check_call("mail.send", args, step_key="m1")
+    assert res.allowed and res.action is not None
+    import time
+
+    def token() -> str:
+        return seal(res.action, [root], agent, audience=AUD, now=time.time())  # type: ignore[arg-type]
+
+    assert not Verifier(AUD, Trust(issuer)).check(token(), "mail.send", args).ok  # role of "body" unknown here
+    mw = HandfastServerMiddleware(Verifier(AUD, Trust(issuer), manifests=man))
+    ran: list[str] = []
+
+    async def call_next(ctx: Any, params: Any) -> str:
+        ran.append(params.name)
+        return "ok"
+
+    for _ in range(2):  # a fresh envelope for the same step must not run the tool again
+        p = SimpleNamespace(name="mail.send", arguments=args, meta=client_meta(token()))
+        asyncio.run(mw.on_call_tool(None, p, call_next))
+    assert ran == ["mail.send"]

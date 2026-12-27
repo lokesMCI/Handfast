@@ -11,6 +11,7 @@ import sqlite3
 import time
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
+from decimal import Decimal
 from typing import Any, Literal
 
 from joserfc import jws
@@ -19,12 +20,13 @@ from joserfc.jwk import OKPKey
 from handfast.authorization.tokens import GrantError, check_chain
 from handfast.core.canonical import action_digest
 from handfast.core.limits import passes
-from handfast.core.objects import GrantLink
+from handfast.core.objects import GrantLink, Manifest, Permit
 from handfast.core.values import check_value
 from handfast.oversight.signing import ALG, SignatureError, Trust, verify
 from handfast.profiles.envelope import VERSION
 
 MAX_LIFE = 300
+MAX_CALLS = 10  # 3.x default when a permit names no number
 
 
 @dataclass(frozen=True)
@@ -35,6 +37,7 @@ class Outcome:
     body: dict[str, Any] = field(default_factory=dict)
     links: tuple[GrantLink, ...] = ()
     duties: tuple[dict[str, str], ...] = ()
+    replay: bool = False
 
     @property
     def message(self) -> str:
@@ -50,10 +53,57 @@ class Nonces:
             "create table if not exists nonce (task text, nonce text, exp integer, primary key (task, nonce))"
         )
 
+        self.db.execute("create table if not exists step (task text, step text, primary key (task, step))")
+        self.db.execute(
+            "create table if not exists used (task text, permit text, calls integer, primary key (task, permit))"
+        )
+        self.db.execute(
+            "create table if not exists total (task text, name text, amount text, primary key (task, name))"
+        )
+
     def use(self, task: str, nonce: str, exp: int) -> bool:
         try:
             self.db.execute("insert into nonce values (?, ?, ?)", (task, nonce, exp))
             return True
+        except sqlite3.Error:
+            return False
+
+    def seen(self, task: str, nonce: str) -> bool:
+        return self.db.execute("select 1 from nonce where task=? and nonce=?", (task, nonce)).fetchone() is not None
+
+    def seen_step(self, task: str, step: str) -> bool:
+        return self.db.execute("select 1 from step where task=? and step=?", (task, step)).fetchone() is not None
+
+    def calls(self, task: str, permit: str) -> int:
+        row = self.db.execute("select calls from used where task=? and permit=?", (task, permit)).fetchone()
+        return int(row[0]) if row else 0
+
+    def total(self, task: str, name: str) -> Decimal:
+        row = self.db.execute("select amount from total where task=? and name=?", (task, name)).fetchone()
+        return Decimal(row[0]) if row else Decimal(0)
+
+    def claim(self, task: str, step: str, permits: list[str], sums: dict[str, Decimal]) -> bool:
+        """The step, the call counts and the sums in one transaction: all are written or none."""
+        try:
+            self.db.execute("begin immediate")
+            try:
+                self.db.execute("insert into step values (?, ?)", (task, step))
+                for p in permits:
+                    self.db.execute(
+                        "insert into used values (?, ?, 1) on conflict(task, permit) do update set calls = calls + 1",
+                        (task, p),
+                    )
+                for name, amount in sums.items():
+                    self.db.execute(
+                        "insert into total values (?, ?, ?) "
+                        "on conflict(task, name) do update set amount = excluded.amount",
+                        (task, name, str(self.total(task, name) + amount)),
+                    )
+                self.db.execute("commit")
+                return True
+            except Exception:
+                self.db.execute("rollback")
+                return False
         except sqlite3.Error:
             return False
 
@@ -68,8 +118,14 @@ class Verifier:
         uses: str | Nonces | None = None,
         missing: Literal["deny", "pass"] = "deny",
         approvers: Trust | None = None,
+        manifests: Mapping[str, Any] | None = None,
+        checks: Mapping[str, Callable[[str, Mapping[str, Any]], bool]] | None = None,
         clock: Callable[[], float] = time.time,
     ) -> None:
+        from handfast.guard import load_manifests
+
+        self.manifests = load_manifests(manifests)  # this side's own view of its tools
+        self.checks = dict(checks or {})
         self.audience, self.issuers, self.status, self.missing = audience, accepted_issuers, status, missing
         self.approvers = approvers or accepted_issuers
         self.nonces = uses if isinstance(uses, Nonces) else Nonces(uses.removeprefix("sqlite:///") if uses else None)
@@ -98,7 +154,7 @@ class Verifier:
             return Outcome(False, "G0", "unknown version")
         links, holder_key = check_chain(list(body["grants"]), self.issuers, now)
         jws.deserialize_compact(token, OKPKey.import_key(holder_key), algorithms=[ALG])  # raises if not the holder
-        if body["aud"] != self.audience or links[-1].audience not in ("self", self.audience):
+        if body["aud"] != self.audience or any(x.audience not in ("self", self.audience) for x in links):
             return Outcome(False, "G1", "the envelope is for another audience")
         if not (body["iat"] - 5 <= now < body["exp"]) or body["exp"] - body["iat"] > MAX_LIFE:
             return Outcome(False, "G1", "the envelope is not current")
@@ -123,17 +179,42 @@ class Verifier:
         )
         if digest != act["digest"]:
             return Outcome(False, "G0", "the call as received is not the action that was signed")
+        # The class is this side's own (its manifest), never lower than that; an unknown tool is the strictest.
+        m = self.manifests.get(tool)
+        cls = max(m.class_ if m else "R3", act["class"])
+        task = body["task"]
+        if self.nonces.seen(task, body["nonce"]):
+            return Outcome(False, "G1", "this envelope was used before")
+        if self.nonces.seen_step(task, act["step"]):
+            return Outcome(False, "G6", "this step was already carried out", replay=True)
         unattended = True
-        for link in links:  # every link must allow this exact call
-            fits = [
-                p
-                for p in link.permits
-                if p.tool == tool and set(args) <= set(p.args) and all(passes(p.args[k], v) for k, v in args.items())
-            ]
+        used: list[str] = []
+        sums: dict[str, Decimal] = {}
+        need: set[str] = set(m.checks) if m else set()
+        for link in links:  # every link must allow this exact call, and have a call left
+            fits = [(i, p) for i, p in enumerate(link.permits) if p.tool == tool and self._fits(p, m, args)]
             if not fits:
                 return Outcome(False, "G3", f"grant {link.id} does not allow this call")
-            unattended = unattended and any(p.unattended for p in fits)
-        if act["class"] == "R3":
+            left = [(i, p) for i, p in fits if self.nonces.calls(task, f"{link.id}#{i}") < self._max_calls(p)]
+            if not left:
+                return Outcome(False, "G6", f"grant {link.id} has no call left for this tool")
+            i, p = left[0]
+            used.append(f"{link.id}#{i}")
+            for arg, limit in p.sum_max.items():
+                name = f"{link.id}#{i}:{arg}"
+                amount = Decimal(str(args.get(arg, "0")))
+                if amount < 0 or self.nonces.total(task, name) + amount > Decimal(limit):
+                    return Outcome(False, "G6", f"grant {link.id} has not enough left for {arg}")
+                sums[name] = amount
+            if p.draws or link.budgets:
+                return Outcome(False, "G6", "a shared budget cannot be checked on this side")
+            need |= set(p.checks)
+            unattended = unattended and p.unattended
+        for name in sorted(need):
+            runner = self.checks.get(name)
+            if runner is None or runner(tool, args) is not True:
+                return Outcome(False, "G7", f"the check {name} is not proven on this side")
+        if cls == "R3":
             if self.status is None:
                 return Outcome(False, "G1", "an irreversible action needs an online stop check, and none is set up")
             if not unattended:
@@ -142,12 +223,32 @@ class Verifier:
                     return Outcome(False, "G8", "irreversible, no approval")
                 if verify(ap, self.approvers, "approval").payload.get("digest") != digest:
                     return Outcome(False, "G8", "the approval is for another action")
-        if self.status is not None and not self.status(body["task"]):
+        if self.status is not None and not self.status(task):
             return Outcome(False, "G1", "the task was stopped")
-        if not self.nonces.use(body["task"], body["nonce"], body["exp"]):
+        if not self.nonces.use(task, body["nonce"], body["exp"]):
             return Outcome(False, "G1", "this envelope was used before")
+        if not self.nonces.claim(task, act["step"], used, sums):
+            return Outcome(False, "G6", "this step was already carried out", replay=True)
         duties = tuple({**d, "state": "unobserved"} for d in body.get("duties", []))
         return Outcome(True, body=body, links=tuple(links), duties=duties)
+
+    @staticmethod
+    def _max_calls(p: Permit) -> int:
+        return p.max_calls if p.max_calls is not None else MAX_CALLS
+
+    @staticmethod
+    def _fits(p: Permit, m: Manifest | None, args: Mapping[str, Any]) -> bool:
+        """As the local gate: every limit has a value that passes; an unlisted value must be plain content."""
+        if set(p.args) - set(args):
+            return False
+        for k, val in args.items():
+            lim = p.args.get(k)
+            if lim is None:
+                if m is None or m.role(k) != "content":
+                    return False
+            elif not passes(lim, val):
+                return False
+        return True
 
 
 __all__ = ["Nonces", "Outcome", "Verifier"]

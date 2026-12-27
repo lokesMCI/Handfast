@@ -19,7 +19,8 @@ from handfast.profiles.envelope import URI
 from handfast.verifier import Verifier
 
 TASK_TOOL = "a2a.send_message"
-CHECKED = ("send_message", "send_message_stream", "cancel_task")
+CANCEL_TOOL = "a2a.cancel_task"  # its own permit, bound to the task it cancels
+CHECKED = {"send_message": TASK_TOOL, "send_message_stream": TASK_TOOL, "cancel_task": CANCEL_TOOL}
 
 
 def agent_extension(required: bool = True) -> AgentExtension:
@@ -46,7 +47,9 @@ class HandfastServerPlugin(ServerPlugin):  # type: ignore[misc]
 
     async def wrap_server_call(self, request: Any, call: Callable[[], Awaitable[Any]]) -> Any:
         if request.method in CHECKED:
-            out = self.verifier.check(_token(request.payload), TASK_TOOL, {})
+            tool = CHECKED[request.method]
+            args = {"id": str(getattr(request.payload, "id", ""))} if tool == CANCEL_TOOL else {}
+            out = self.verifier.check(_token(request.payload), tool, args)
             self.outcomes.append(out)
             if not out.ok:  # the protocol's own way to refuse a request; no reason is given to the caller
                 raise InvalidRequestError(message="This request was not accepted.")
