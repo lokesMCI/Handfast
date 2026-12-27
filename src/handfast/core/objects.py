@@ -130,6 +130,14 @@ class Charter(_Model):
     holder: str = "root"
     audience: str = "self"
     terms: str | None = None
+    signature: str = ""
+    signed_by: str = ""
+    signer_level: SignerLevel = "none"
+
+    def signing_body(self) -> dict[str, Any]:
+        d = self.to_wire()
+        d.pop("signature", None)
+        return d
 
     @field_validator("budgets", mode="before")
     @classmethod

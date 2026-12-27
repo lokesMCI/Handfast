@@ -163,6 +163,7 @@ class Guard:
         writer: WriterLevel = "in_process",
         signer: Any = None,
         strict_again: bool = True,
+        trust: Any = None,
     ) -> None:
         self.charter = charter
         self.manifests = load_manifests(manifests)
@@ -197,6 +198,14 @@ class Guard:
             loaded = State(task=charter.task_id, chains={"root": (root,)}, contexts={"root": CLEAN})
             loaded.lease["root"] = self.clock()
         self.state = loaded
+        self.trust = trust
+        if trust is not None:  # a charter that does not verify is no charter: every call is refused
+            from handfast.oversight.signing import SignatureError, same_payload
+
+            try:
+                same_payload(charter.signature, trust, "charter", charter.signing_body())
+            except SignatureError:
+                self._broken = True
 
     # ------------------------------------------------------------------ labels, handles, memory
     def context(self, agent: str = "root") -> Label:
@@ -429,6 +438,9 @@ class Guard:
                 at=now,
                 shape=d.shape,
             )
+            from handfast.oversight.cards import Card
+
+            p.display_hash = Card.from_pending(p, self.charter).display_hash
             st.asked[d.shape] = (step, a.action_id)
             if d.parked:
                 st.parked.append(p)
@@ -571,9 +583,23 @@ class Guard:
         ttl: float = APPROVAL_TTL,
         signer_level: SignerLevel = "none",
         display_hash: str | None = None,
+        signed: str | None = None,
     ) -> Approval | None:
-        """A person approves the agent's last asked action. ``None`` means the approval was refused."""
+        """A person approves the agent's last asked action. ``None`` means the approval was refused.
+
+        With ``signed`` (a token made by ``Card.sign`` on the person's side) the approver's name and
+        level come from the verified key, not from the caller."""
         p = self.state.pending.get(agent)
+        if signed is not None:
+            from handfast.oversight.signing import SignatureError, verify
+
+            try:
+                v = verify(signed, self.trust, "approval")
+            except (SignatureError, AttributeError):
+                return None
+            if p is None or v.payload.get("digest") != p.digest or v.payload.get("display_hash") != p.display_hash:
+                return None
+            by, signer_level, display_hash = v.name, v.level, p.display_hash  # type: ignore[assignment]
         if p is None or by == "agent" or by in self.state.chains:
             return None
         named = self.charter.approvers.get(p.tool)
@@ -679,6 +705,12 @@ class Guard:
         return Result("allow", [], mode=self.mode)
 
     spawn = delegate
+
+    def fork(self, step: str, permits: Iterable[Permit | Mapping[str, Any]], *, parent: str = "root") -> Any:
+        """A child context opened by code for a step named in the charter (F1.3)."""
+        from handfast.hijacking.fork import Fork
+
+        return Fork(self, step, list(permits), parent)
 
     # ------------------------------------------------------------------ stop
     def stop(self, branch: str | None = None, *, by: str = "person") -> ClosureReport:

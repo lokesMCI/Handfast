@@ -52,6 +52,21 @@ class Limit(BaseModel):
         """Anything but ``any`` or ``open``."""
         return self.kind not in ("any", "open")
 
+    def describe(self) -> str:
+        words = {
+            "eq": "exactly",
+            "in": "one of",
+            "max": "at most",
+            "min": "at least",
+            "under": "inside",
+            "starts": "starting with",
+        }
+        if self.kind == "open":
+            return "open: found by the agent, then checked with you"
+        if self.kind == "any":
+            return "any value"
+        return f"{words.get(self.kind, self.kind)} {self.value}"
+
     def to_wire(self) -> Any:
         return self.kind if self.kind in ("open", "any") else {self.kind: self.value}
 

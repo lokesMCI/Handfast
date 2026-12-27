@@ -67,3 +67,7 @@ class Card:
             lines.append(f"Values or context came from: {self.origin}")
         lines.append(f"Fingerprint: {self.digest[:16]}")
         return "\n".join(lines)
+
+    def sign(self, signer: Any) -> str:
+        """The person's side signs what was shown: the action digest and the hash of this card."""
+        return str(signer.sign({"digest": self.digest, "display_hash": self.display_hash}, "approval"))
