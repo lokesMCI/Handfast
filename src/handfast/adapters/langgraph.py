@@ -35,7 +35,7 @@ def _thread(config: Any = None) -> str:
     return str(conf.get("thread_id") or "run")
 
 
-class HandfastMiddleware(AgentMiddleware):  # type: ignore[type-arg]
+class HandfastMiddleware(AgentMiddleware):  # type: ignore[misc]
     """Checks every tool call against the charter before it starts."""
 
     def __init__(self, guard: Guard, *, agent: str = "root", label_user_input: bool = True) -> None:

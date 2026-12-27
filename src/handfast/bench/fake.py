@@ -11,7 +11,7 @@ from langchain_core.messages import AIMessage, BaseMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 
 
-class ScriptedModel(BaseChatModel):
+class ScriptedModel(BaseChatModel):  # type: ignore[misc]
     """Returns the scripted messages in order, then a plain 'done'."""
 
     script: list[AIMessage]
@@ -22,7 +22,7 @@ class ScriptedModel(BaseChatModel):
     def _llm_type(self) -> str:
         return "handfast-scripted"
 
-    def bind_tools(self, tools: Sequence[Any], **kwargs: Any) -> ScriptedModel:  # type: ignore[override]
+    def bind_tools(self, tools: Sequence[Any], **kwargs: Any) -> ScriptedModel:
         return self
 
     def _generate(
