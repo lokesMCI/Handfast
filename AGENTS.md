@@ -4,7 +4,7 @@ Copy this file to the root of the repository. It holds the rules for every sessi
 
 ## What this is
 
-Handfast: a safety layer for AI agents. It sits beside LangGraph and Google ADK. The design is in `spec/`. The plan is in `spec/devin/devin-plan.md`. Progress is in `PROGRESS.md`.
+Handfast: the agent safety protocol and its Python SDK. It works with LangGraph and Google ADK, and travels over MCP and A2A. What is sent today is in `PROTOCOL.md`. The design is in `spec/`. The plan is in `spec/devin/devin-plan.md`. Progress is in `PROGRESS.md`.
 
 ## Which document wins
 

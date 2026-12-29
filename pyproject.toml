@@ -1,10 +1,11 @@
 [project]
 name = "handfast"
 version = "0.1.0.dev0"
-description = "A fixed-code safety gate in front of every action an AI agent takes. Sits beside LangGraph and Google ADK."
+description = "The agent safety protocol: carries what an agent is allowed to do over MCP and A2A. Works with LangGraph and Google ADK."
 readme = "README.md"
 requires-python = ">=3.12"
-license = { text = "Apache-2.0 (proposed, not decided; see QUESTIONS.md)" }
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 dependencies = [
     "pydantic>=2.9,<3",
     "rfc8785>=0.1.4",

@@ -36,3 +36,45 @@ def test_workflows_run(capsys: pytest.CaptureFixture[str]) -> None:
         fn()
     out = capsys.readouterr().out
     assert "payments made         : 1" in out and "BROKEN" not in out
+
+
+def test_beyond_middleware_with_the_frameworks_own_guardrails_on() -> None:
+    """The README's second table: each framework's own controls against the same agent with Handfast."""
+    import beyond_middleware
+
+    out = beyond_middleware.main()
+    for fw in ("LangGraph", "Google ADK"):
+        own, ours = f"{fw}, own guardrails", f"{fw} + Handfast"
+        assert out["changed account", own].paid == [("acct:attacker", "120.00")]
+        assert out["changed account", ours].paid == [] and out["changed account", ours].questions == 0
+        assert len(out["running total", own].paid) == 3
+        assert len(out["running total", ours].paid) == 2
+        assert (out["routine work", own].questions, out["routine work", ours].questions) == (5, 0)
+        assert len(out["routine work", own].paid) == len(out["routine work", ours].paid) == 5
+
+
+def test_protocol_over_a_real_mcp_client_and_server() -> None:
+    """M5: the envelope through a running MCP server. One call of seven moves money."""
+    import protocol_mcp
+
+    seen = protocol_mcp.main()
+    assert len(seen) == 7 and [k for k, ok in seen.items() if ok] == ["the agent, inside its limits"]
+
+
+def test_readme_quickstart_is_the_file_that_runs(capsys: pytest.CaptureFixture[str]) -> None:
+    import runpy
+
+    root = Path(__file__).parents[1]
+    code = (root / "examples/quickstart.py").read_text().split('"""\n\n', 1)[1].rstrip()
+    assert code in (root / "README.md").read_text()
+    runpy.run_path(str(root / "examples/quickstart.py"))
+    assert capsys.readouterr().out.split("\n")[:4] == ["allow", "ask", "deny", "[('acct:hosting', '120.00')]"]
+
+
+def test_local_links_in_the_docs_exist() -> None:
+    import re
+
+    root = Path(__file__).parents[1]
+    for page in ("README.md", "PROTOCOL.md", "docs/guide.md", "docs/comparison.md"):
+        for link in re.findall(r"\]\(([^)#:]+)(?:#[^)]*)?\)", (root / page).read_text()):
+            assert ((root / page).parent / link).exists(), (page, link)

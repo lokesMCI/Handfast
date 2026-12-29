@@ -1,4 +1,4 @@
-"""Handfast: a safety layer for AI agents. It sits beside LangGraph and Google ADK."""
+"""Handfast: the agent safety protocol, and its Python SDK. It works with LangGraph and Google ADK."""
 
 from handfast.core.labels import CLEAN, Label
 from handfast.core.limits import Limit, any_, eq, in_, max_, min_, open_, starts, under

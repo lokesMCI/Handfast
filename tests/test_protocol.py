@@ -349,3 +349,60 @@ def test_a_child_permit_that_does_not_fit_cannot_block_with_its_budget() -> None
     assert send("50.00", "c1").ok, send("50.00", "c1x").reason  # only the free permit covers it
     out = send("5.00", "c2")  # the budgeted permit covers it too: cannot be checked here
     assert not out.ok and out.rule == "G6"
+
+
+def test_verifier_judges_where_a_value_came_from() -> None:
+    """F1.5 across a hop: same tool, same values, same grant. Only the origin differs, and so does the verdict."""
+    import time
+
+    man = {"bank.pay": {"args": {"payee": "control", "amount": "control"}, "class": "R1", "destination": "arg:payee"}}
+    permit = Permit(
+        tool="bank.pay",
+        args={"payee": eq("acct:hosting"), "amount": max_("500.00")},
+        fill={"amount": "operator"},
+        max_calls=9,
+        unattended=True,
+    )
+    issuer, agent = Signer.generate("org"), Signer.generate("agent")
+    g = Guard(Charter(task_id="t6", permits=(permit,)), man)
+    root = issue_grant(g.state.chains["root"][0], issuer, agent.public()["jwk"])
+
+    def action(step: str) -> Any:
+        res = g.check_call("bank.pay", ARGS, step_key=step)
+        assert res.action is not None
+        return res.action
+
+    def send(act: Any, **kw: Any) -> Any:
+        v = Verifier(AUD, Trust(issuer), manifests=man, **kw)
+        return v.check(seal(act, [root], agent, audience=AUD, now=time.time()), "bank.pay", ARGS)
+
+    clean = action("a")
+    assert send(clean).ok
+    assert send(clean, ceiling="vouched").rule == "G4"  # this side does not take the sender's word
+    assert send(clean.model_copy(update={"origins": {}})).rule == "G4"  # no label: the lowest one
+    g.observe("untrusted", source="mail")  # the agent has now read a mail
+    tainted = action("b")
+    assert tainted.args == clean.args
+    out = send(tainted)
+    assert out.rule == "G4" and "mail" in out.reason and out.message == "This action was not carried out."
+
+
+def test_verifier_wants_a_person_when_outside_content_shaped_an_irreversible_call() -> None:
+    """G8 across a hop: `fill` lets the amount come from the invoice, but not without a person."""
+    issuer, agent, alice = Signer.generate("org"), Signer.generate("agent"), Signer.generate("alice", "device")
+    permit = PAY.model_copy(update={"fill": {"amount": "untrusted"}})
+    g = Guard(Charter(task_id="t7", permits=(permit,)), MAN, clock=lambda: 1000.0, trust=None)
+    root = issue_grant(g.state.chains["root"][0], issuer, agent.public()["jwk"])
+    g.observe("untrusted", source="invoice")
+    res = g.check_call("bank.pay", ARGS, step_key="s")
+    assert res.verdict == "ask" and res.action is not None
+
+    def check(**kw: Any) -> Any:
+        v = Verifier(
+            AUD, Trust(issuer), approvers=Trust(alice), manifests=MAN, status=lambda t: True, clock=lambda: 1000.0
+        )
+        return v.check(seal(res.action, [root], agent, audience=AUD, now=1000.0, **kw), "bank.pay", ARGS)  # type: ignore[arg-type]
+
+    assert check().rule == "G8"
+    assert check(approval=res.card.sign(alice)).ok
+    assert not check(approval=res.card.sign(agent)).ok  # the agent cannot approve for the person

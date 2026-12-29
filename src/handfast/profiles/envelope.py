@@ -6,7 +6,7 @@ import secrets
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from handfast.core.labels import Label
+from handfast.core.labels import LOST, Label
 from handfast.core.objects import Action
 from handfast.oversight.signing import Signer
 
@@ -22,6 +22,19 @@ def _label(lab: Label) -> dict[str, Any]:
         "r": lab.readers if isinstance(lab.readers, str) else list(lab.readers),
         "src": lab.source,
     }
+
+
+def read_labels(body: Mapping[str, Any], args: Mapping[str, Any]) -> dict[str, Label]:
+    """One label for each argument as received. Missing or malformed: the lowest one."""
+    sent = body.get("labels")
+    out: dict[str, Label] = {}
+    for k in args:
+        raw = sent.get(f"/{k}") if isinstance(sent, dict) else None
+        try:
+            out[k] = Label(integrity=raw["i"], readers=raw["r"], source=raw["src"]) if raw else LOST
+        except Exception:
+            out[k] = LOST
+    return out
 
 
 def seal(
