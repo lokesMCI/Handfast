@@ -19,11 +19,12 @@ from joserfc.jwk import OKPKey
 
 from handfast.authorization.tokens import GrantError, check_chain
 from handfast.core.canonical import action_digest
-from handfast.core.limits import passes
+from handfast.core.labels import IntegrityName, cap, rank
+from handfast.core.limits import lists, passes
 from handfast.core.objects import GrantLink, Manifest, Permit
-from handfast.core.values import check_value, parse_quantity
+from handfast.core.values import check_value, parse_quantity, same_value
 from handfast.oversight.signing import ALG, SignatureError, Trust, verify
-from handfast.profiles.envelope import VERSION
+from handfast.profiles.envelope import VERSION, read_labels
 
 MAX_LIFE = 300
 STEP_DONE = "this step was already carried out"
@@ -137,6 +138,7 @@ class Verifier:
         approvers: Trust | None = None,
         manifests: Mapping[str, Any] | None = None,
         checks: Mapping[str, Callable[[str, Mapping[str, Any]], bool]] | None = None,
+        ceiling: IntegrityName = "principal",
         clock: Callable[[], float] = time.time,
     ) -> None:
         from handfast.guard import load_manifests
@@ -146,6 +148,7 @@ class Verifier:
         self.audience, self.issuers, self.status, self.missing = audience, accepted_issuers, status, missing
         self.approvers = approvers or accepted_issuers
         self.nonces = uses if isinstance(uses, Nonces) else Nonces(uses.removeprefix("sqlite:///") if uses else None)
+        self.ceiling: IntegrityName = ceiling  # the most this side believes a sender's label
         self.clock = clock
 
     def check(self, token: str | None, tool: str, args: Mapping[str, Any] | None) -> Outcome:
@@ -208,6 +211,7 @@ class Verifier:
         used: dict[str, int] = {}
         sums: dict[str, tuple[Decimal, Decimal]] = {}
         need: set[str] = set(m.checks) if m else set()
+        chosen: list[tuple[GrantLink, Permit]] = []
         for link in links:  # every link must allow this exact call, and have a call left
             fits = [(i, p) for i, p in enumerate(link.permits) if p.tool == tool and self._fits(p, m, args)]
             if not fits:
@@ -237,6 +241,7 @@ class Verifier:
             if pick is None:
                 return Outcome(False, "G6", why)
             i, p = pick
+            chosen.append((link, p))
             used[f"{link.id}#{i}"] = self._max_calls(p)
             sums.update(mine)
             need |= set(p.checks)
@@ -245,15 +250,17 @@ class Verifier:
             runner = self.checks.get(name)
             if runner is None or runner(tool, args) is not True:
                 return Outcome(False, "G7", f"the check {name} is not proven on this side")
-        if cls == "R3":
-            if self.status is None:
-                return Outcome(False, "G1", "an irreversible action needs an online stop check, and none is set up")
-            if not unattended:
-                ap = body.get("approval")
-                if not ap:
-                    return Outcome(False, "G8", "irreversible, no approval")
-                if verify(ap, self.approvers, "approval").payload.get("digest") != digest:
-                    return Outcome(False, "G8", "the approval is for another action")
+        if cls == "R3" and self.status is None:
+            return Outcome(False, "G1", "an irreversible action needs an online stop check, and none is set up")
+        rule, why = self._origin(body, m, cls, args, chosen)
+        if not rule and cls == "R3" and not unattended:
+            rule, why = "G8", "irreversible, no approval"
+        if rule:  # only a person's approval of this exact action clears it
+            ap = body.get("approval")
+            if not ap:
+                return Outcome(False, rule, why)
+            if verify(ap, self.approvers, "approval").payload.get("digest") != digest:
+                return Outcome(False, "G8", "the approval is for another action")
         if self.status is not None and not self.status(task):
             return Outcome(False, "G1", "the task was stopped")
         if not self.nonces.use(task, body["nonce"], body["exp"]):
@@ -263,6 +270,43 @@ class Verifier:
             return Outcome(False, "G6", claimed, replay=claimed == STEP_DONE)
         duties = tuple({**d, "state": "unobserved"} for d in body.get("duties", []))
         return Outcome(True, body=body, links=tuple(links), duties=duties)
+
+    def _origin(
+        self,
+        body: Mapping[str, Any],
+        m: Manifest | None,
+        cls: str,
+        args: Mapping[str, Any],
+        chosen: list[tuple[GrantLink, Permit]],
+    ) -> tuple[str, str]:
+        """G4 and the origin part of G8, as the local gate judges them, on the labels in the envelope.
+
+        A label is the holder's signed claim. It can only make this side stricter: a missing or
+        unreadable label counts as untrusted, and none counts above ``ceiling``."""
+        labels = {k: cap(lab, self.ceiling) for k, lab in read_labels(body, args).items()}
+        permits = [p for _, p in chosen]
+        root = permits[0]
+
+        def from_outside(p: Permit, v: Any) -> bool:
+            return not isinstance(v, list | dict) and any(same_value(v, t) for t in p.tainted_values)
+
+        controls = [k for k in args if m is None or m.role(k) == "control"]
+        for k in controls:
+            if lists(root.args.get(k), args[k]) and not from_outside(root, args[k]):
+                continue  # the person named this very value
+            if any(p.args[k].kind == "open" for p in permits):
+                return "G4", f"{k} is an open slot: a person confirms it"
+            closed = permits[-1].args[k].closed
+            default: IntegrityName = "untrusted" if cls in ("R0", "R1") or (cls == "R2" and closed) else "operator"
+            need = max((p.fill.get(k, default) for p in permits), key=rank)
+            if rank(labels[k].integrity) < rank(need):
+                return "G4", f"{k} must come from {need} or above, but came from {labels[k].source or 'outside'}"
+        outside = any(from_outside(p, v) for p in permits for v in args.values())
+        if cls == "R3" and (outside or any(lab.untrusted for lab in labels.values())):
+            best = next((p for link, p in reversed(chosen) if link.clean), root)
+            if outside or any(best.args[k].kind != "eq" for k in controls):
+                return "G8", "irreversible, shaped by outside content, no approval"
+        return "", ""
 
     @staticmethod
     def _max_calls(p: Permit) -> int:

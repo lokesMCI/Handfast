@@ -22,3 +22,8 @@ Each entry has the reading that was built. The stricter reading was taken where 
    `wrap_server_call` no other way to refuse a request than an `A2AError`, so the plugin raises
    `InvalidRequestError` with no reason in it. MCP returns an error result and does not raise.
 9. **Ten manifests.** Read as ten kinds of tool; there are eleven files because files has read and write.
+10. **Origin labels on the receiving side.** 7.2 says labels "may lower trust, never raise it" but not what the receiver
+    does with a low one. Built: the same G4 and G8 as the local gate, on labels capped by the receiver's `ceiling`. A
+    missing label is `untrusted`. Only an approval of the exact digest clears it.
+11. **A2A binds no message content.** The digest for `send_message` covers empty arguments, so a changed message is not
+    noticed. Proposed: put a hash of the message parts in the action. Not built; `PROTOCOL.md` says so.
