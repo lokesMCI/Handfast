@@ -8,8 +8,8 @@ The options are explained one by one in the [guide](guide.md#the-one-line-plugin
 
 | What | Import |
 |---|---|
-| The one line | `from handfast.langgraph import Handfast`, or `handfast.adk`, `handfast.mcp`, `handfast.a2a` |
-| The receiving side in one line | `from handfast.mcp import HandfastServer`, or `handfast.a2a` |
+| The one line | `from handfast.langgraph import Handfast` or `from handfast.adk import Handfast` |
+| Extra: sign, and check on the other side | `from handfast.mcp import Handfast, HandfastServer`, or `handfast.a2a` ([how](other-agents.md#signed-proof)) |
 | Limits, `Guard`, `Charter`, `Permit`, `Signer`, `Trust` | `from handfast import max_, under, Guard, Charter, Permit, Signer, Trust` |
 | `QuarantinedReader` | `from handfast.hijacking import QuarantinedReader` |
 | `issue_grant` | `from handfast.authorization import issue_grant` |
@@ -29,15 +29,16 @@ one-line plugins. For those, use `plugin.stop(id)` and `plugin.guard(id)`.
    when it enters.
 3. **Each tool call goes through the gate.** The gate looks at where the values came from, what was agreed, which checks passed
    and whether the task is still running. The answer is `allow`, `ask`, `hold` or `deny`.
-4. **An allowed action gets an envelope:** the grants, the origin labels and a fingerprint of the exact action, signed.
-5. **The receiving side checks it again,** with its own description of its tools. It does not need to trust the agent.
+4. **With signing on, an allowed action gets an envelope:** the grants, the origin labels and a fingerprint of the exact action, signed.
+5. **The receiving side can check it again,** with its own description of its tools. It does not need to trust the agent.
 6. **Both sides keep a record.** Receipts are linked, and a signed bundle can be checked later.
 
 ## Where each part lives
 
 | Part | What it offers | Code |
 |---|---|---|
-| Adapters | Middleware for LangGraph, a plugin for Google ADK | [`adapters/`](../src/handfast/adapters) |
+| Plugins | The one line for LangGraph and Google ADK, on shared rules | [`langgraph.py`](../src/handfast/langgraph.py), [`adk.py`](../src/handfast/adk.py), [`plug.py`](../src/handfast/plug.py) |
+| Adapters | The same for a guard you built yourself, with a signed charter | [`adapters/`](../src/handfast/adapters) |
 | Guard | The API for your own loop | [`guard.py`](../src/handfast/guard.py) |
 | Hijacking | Origin labels, handles, a reader with no tools, clean forks | [`hijacking/`](../src/handfast/hijacking), [`core/labels.py`](../src/handfast/core/labels.py) |
 | Oversight | Charter, approval cards, checks, receipts, evidence, `doctor` | [`oversight/`](../src/handfast/oversight) |

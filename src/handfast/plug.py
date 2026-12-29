@@ -13,6 +13,8 @@ from __future__ import annotations
 import math
 import threading
 from collections.abc import Callable, Iterable, Mapping
+from contextvars import ContextVar
+from dataclasses import dataclass
 from decimal import Decimal
 from typing import Any
 
@@ -28,6 +30,8 @@ NOT_GIVEN = "(not given)"
 DONE = "This step was already carried out. Its first result stands."
 SAID_NO = "A person said no to this action. Do not retry it."
 MANY = 1_000_000
+TURN = "turn"
+"""Which turn an agent elsewhere is handed the conversation in. A new turn is not a repeat of the last one."""
 Ask = Callable[[Card], Any]
 
 
@@ -57,6 +61,7 @@ class Conversation:
 
     def __init__(self, plug: Plug, guard: Guard) -> None:
         self.plug, self.guard, self.lock = plug, guard, threading.RLock()
+        self.approved: set[str] = set()
 
     def _call(self, tool: str, args: Mapping[str, Any], step: str) -> Call:
         given = {k: plain(v) for k, v in args.items()}
@@ -92,7 +97,10 @@ class Conversation:
 
     def approve(self, res: Result) -> bool:
         with self.lock:
-            return self.guard.approve_result(res) is not None
+            yes = self.guard.approve_result(res) is not None
+            if yes and res.action is not None:
+                self.approved.add(res.action.digest)
+            return yes
 
     def begin(self, res: Result) -> bool:
         with self.lock:
@@ -107,6 +115,23 @@ class Conversation:
         with self.lock:
             self.guard.finish(res, "done" if ok else "unknown")
             self.guard.observe_output(tool)
+
+    def outside(self, source: str) -> None:
+        """Text from outside is in the conversation now, and no tool call brought it."""
+        with self.lock:
+            self.guard.observe("untrusted", source=source)
+
+
+@dataclass(frozen=True)
+class Step:
+    """The tool call that is running now. The MCP line reads it, so that rules are written once."""
+
+    conversation: Conversation
+    result: Result
+    args: Mapping[str, Any]
+
+
+STEP: ContextVar[Step | None] = ContextVar("handfast_step", default=None)
 
 
 class Plug:
@@ -156,6 +181,7 @@ class Plug:
             raise ValueError(f"total and times are for tools in allow, not {sorted(loose)}")
         self.outside, self.ask, self.max_asks = outside, ask, max_asks
         self.store = open_store(store)
+        self.agents: set[str] = set()  # agents elsewhere that a framework hands the conversation to
         for t in self.allow:
             self.describe(t, ())  # a mistake in a rule shows now, not at the first call
         self._open: dict[str, Conversation] = {}
@@ -187,7 +213,7 @@ class Plug:
         manifest = Manifest.model_validate(
             {
                 "tool": tool,
-                "args": dict.fromkeys(limits, "control"),
+                "args": {a: "content" if a == TURN and tool in self.agents else "control" for a in limits},
                 "class": "R0" if tool in self.reads else "R3",
                 "egress": False,
                 "output_labels": {"*": "operator"} if tool in self.trusted else {},

@@ -25,11 +25,26 @@ from langgraph.types import interrupt
 
 from handfast.core.canonical import step_key
 from handfast.guard import Result
-from handfast.plug import DONE, SAID_NO, Conversation, Plug
+from handfast.plug import DONE, SAID_NO, STEP, Conversation, Plug, Step
+
+PROVIDER = "a tool the model provider ran"
 
 
 class _State(AgentState):  # type: ignore[misc]
     handfast_run: NotRequired[Annotated[str, PrivateStateAttr]]  # type: ignore[valid-type]
+
+
+def provider_ran(message: Any) -> bool:
+    """Did the model's own provider run a tool, such as web search? Then its text is in the answer already."""
+    if not isinstance(message, AIMessage):
+        return False
+    kinds = {str(b.get("type", "")) for b in message.content_blocks}
+    raw = message.content if isinstance(message.content, list) else []
+    kinds |= {str(b.get("type", "")) for b in raw if isinstance(b, dict)}
+    return bool(message.response_metadata.get("grounding_metadata")) or any(
+        k.startswith("server_tool") or k.endswith(("_tool_result", "search_call")) or k in ("mcp_call", "mcp_tool_use")
+        for k in kinds
+    )
 
 
 def _thread() -> str | None:
@@ -72,6 +87,7 @@ class Handfast(Plug, AgentMiddleware):  # type: ignore[misc]
     def _here(self, state: Any) -> tuple[str, Conversation]:
         key = self._key(state)
         old = [str(m.name or "unknown") for m in state["messages"] if isinstance(m, ToolMessage)]
+        old += [PROVIDER for m in state["messages"] if provider_ran(m)]
         return key, self.conversation(key, old)
 
     # ------------------------------------------------------------------ a rule for a tool that is not there
@@ -82,6 +98,9 @@ class Handfast(Plug, AgentMiddleware):  # type: ignore[misc]
         have = [t.get("name", "") if isinstance(t, dict) else t.name for t in request.tools]
         if missing := self.unknown(have):
             warnings.warn(f"Handfast has rules for tools this agent does not have: {missing}", stacklevel=2)
+        theirs = [t.get("type") for t in request.tools if isinstance(t, dict) and "function" not in t]
+        if theirs := [str(t) for t in theirs if t and t != "custom"]:
+            warnings.warn(f"The model provider runs {theirs} itself. Handfast cannot check those calls", stacklevel=2)
 
     def wrap_model_call(self, request: Any, handler: Callable[[Any], Any]) -> Any:
         self._names(request)
@@ -94,6 +113,8 @@ class Handfast(Plug, AgentMiddleware):  # type: ignore[misc]
     # ------------------------------------------------------------------ the calls of one model turn
     def _turn(self, state: Any) -> tuple[str, Conversation, list[Any], list[Result]] | None:
         last = state["messages"][-1] if state["messages"] else None
+        if provider_ran(last):
+            self._here(state)[1].outside(PROVIDER)
         if not isinstance(last, AIMessage) or not last.tool_calls:
             return None
         key, c = self._here(state)
@@ -185,6 +206,7 @@ class Handfast(Plug, AgentMiddleware):  # type: ignore[misc]
         if refused is not None:
             return refused
         name = request.tool_call["name"]
+        here = STEP.set(Step(c, res, request.tool_call["args"]))
         try:
             out = handler(request)
         except GraphBubbleUp:  # the tool itself paused the graph and will run again
@@ -193,6 +215,8 @@ class Handfast(Plug, AgentMiddleware):  # type: ignore[misc]
         except BaseException:
             c.end(res, name, ok=False)
             raise
+        finally:
+            STEP.reset(here)
         c.end(res, name)
         return out
 
@@ -201,6 +225,7 @@ class Handfast(Plug, AgentMiddleware):  # type: ignore[misc]
         if refused is not None:
             return refused
         name = request.tool_call["name"]
+        here = STEP.set(Step(c, res, request.tool_call["args"]))
         try:
             out = await handler(request)
         except GraphBubbleUp:
@@ -209,6 +234,8 @@ class Handfast(Plug, AgentMiddleware):  # type: ignore[misc]
         except BaseException:
             c.end(res, name, ok=False)
             raise
+        finally:
+            STEP.reset(here)
         c.end(res, name)
         return out
 

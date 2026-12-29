@@ -38,4 +38,4 @@ They differ in 22 of 466 decisions, listed in `check.mismatch_steps`. Never chan
 - Standing budgets above the task, code selectors and stored undo rights.
 - Real signatures, real clocks and real labels.
 
-`working/rule-model-throwaway.py` is that model. It is useful as a second opinion: feed random cases to both and look at every difference. It is not a base for the SDK, and where it differs from the gate rules, the gate rules win.
+`spec/working/rule-model-throwaway.py`, now only in the git history, is that model. It is useful as a second opinion: feed random cases to both and look at every difference. It is not a base for the SDK, and where it differs from the gate rules, the gate rules win.

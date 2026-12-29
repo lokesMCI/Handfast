@@ -1,13 +1,13 @@
 [project]
 name = "handfast"
-version = "0.2.2"
-description = "Make your AI agent safer with one line: a plugin for LangGraph, Google ADK, MCP and A2A. The agent safety protocol."
+version = "0.3.0"
+description = "Turn your LangGraph or Google ADK agent into a controlled agent with one line. The agent safety protocol."
 dynamic = ["readme"]
 requires-python = ">=3.12"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 authors = [{ name = "Handfast contributors" }]
-keywords = ["ai-agents", "agent-safety", "mcp", "a2a", "langgraph", "google-adk", "prompt-injection", "guardrails"]
+keywords = ["ai-agents", "agent-safety", "langgraph", "google-adk", "mcp", "a2a", "prompt-injection", "guardrails"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
@@ -30,7 +30,6 @@ adk = ["google-adk>=2.17.1,<3"]
 # These two SDKs call their middleware and plugin hooks provisional, so a new minor version is tested first.
 mcp = ["mcp>=2.4.1,<2.5"]
 a2a = ["a2a-sdk>=1.4.1,<1.5"]
-gateway = []
 
 [project.urls]
 Homepage = "https://github.com/lokesMCI/Handfast"

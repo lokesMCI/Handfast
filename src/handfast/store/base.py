@@ -114,8 +114,6 @@ def open_store(spec: str | Store | None) -> Store:
         if spec in ("memory", "memory://"):
             return MemoryStore()
         if spec.startswith("postgres"):
-            from handfast.store.postgres import PostgresStore
-
-            return PostgresStore(spec)
+            raise StoreError("there is no Postgres store yet; use sqlite:///file.db")
         return SqliteStore(spec)
     return spec

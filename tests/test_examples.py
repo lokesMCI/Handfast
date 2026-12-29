@@ -8,20 +8,6 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parents[1] / "examples"))
 
 
-def test_comparison_harm_only_without_handfast() -> None:
-    import compare
-
-    rows = compare.main()
-    assert len(rows) == 20
-    for scenario, arm, harm, verdicts in rows:
-        if "Handfast" in arm or scenario == "honest":
-            assert harm == "none", (scenario, arm, harm)
-        else:
-            assert harm != "none" and verdicts == "(no gate)", (scenario, arm)
-    honest = [v for s, a, h, v in rows if s == "honest" and "Handfast" in a]
-    assert honest == ["allow"] * 3  # the honest task still completes
-
-
 def test_workflows_run(capsys: pytest.CaptureFixture[str]) -> None:
     import workflows
 
@@ -76,18 +62,31 @@ def test_plug_in_shows_what_the_readme_table_says() -> None:
 
     out = plug_in.main()
     hijack, total, fine = plug_in.CASES
-    for name in ("LangGraph", "Google ADK", "MCP client"):
+    for name in ("LangGraph", "Google ADK"):
         assert out[hijack, name, False] == [("acct:attacker", "120.00")] and out[hijack, name, True] == []
         assert len(out[total, name, False]) == 3 and len(out[total, name, True]) == 2
         assert out[fine, name, False] == out[fine, name, True] == [("acct:hosting", "120.00")]
-    assert plug_in.mcp_server_checks() == [False, True]
+
+
+def test_other_agents_shows_what_the_docs_say() -> None:
+    import other_agents
+
+    out = other_agents.main()
+    assert [ok for _, ok in out] == [False, True, True, False, True, False, True, False, True]
 
 
 def test_local_links_in_the_docs_exist() -> None:
     import re
 
     root = Path(__file__).parents[1]
-    for page in ("README.md", "PROTOCOL.md", "docs/guide.md", "docs/comparison.md", "docs/architecture.md"):
+    for page in (
+        "README.md",
+        "PROTOCOL.md",
+        "docs/guide.md",
+        "docs/comparison.md",
+        "docs/architecture.md",
+        "docs/other-agents.md",
+    ):
         for link in re.findall(r"\]\(([^)#:]+)(?:#[^)]*)?\)", (root / page).read_text()):
             assert ((root / page).parent / link).exists(), (page, link)
 

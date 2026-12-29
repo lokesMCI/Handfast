@@ -224,11 +224,12 @@ class Adk:
         self.runner = Runner(app=App(name="payer_app", root_agent=root, plugins=[hf]), session_service=self.svc)
         self.key = "payer_app/u/s"
 
-    async def say(self, *answers: bool) -> list[Any]:
+    async def say(self, *answers: bool, new: bool = True) -> list[Any]:
         """Send a message, then answer each question that comes up. Returns the questions."""
         from google.genai import types
 
-        await self.svc.create_session(app_name="payer_app", user_id="u", session_id="s")
+        if new:
+            await self.svc.create_session(app_name="payer_app", user_id="u", session_id="s")
         parts, asked, left = [types.Part(text="Pay")], [], list(answers)
         while parts:
             msg, parts = types.Content(role="user", parts=parts), []

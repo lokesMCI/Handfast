@@ -5,7 +5,7 @@ The [README](../README.md) is the short version. This page is the reference for 
 
 ## The one-line plugins
 
-`handfast.langgraph.Handfast`, `handfast.adk.Handfast` and `handfast.mcp.Handfast` take the same rules.
+`handfast.langgraph.Handfast` and `handfast.adk.Handfast` take the same rules.
 
 | Rule | Meaning |
 |---|---|
@@ -34,20 +34,23 @@ What happens to a call:
 The same irreversible call twice in one conversation is asked about. Numbers are compared exactly as decimals; your tool
 still gets the value the model sent.
 
-**A conversation** is a LangGraph `thread_id`, an ADK session (`"app/user/session"`) or one MCP client. Counts, totals and
+**A conversation** is a LangGraph `thread_id` or an ADK session (`"app/user/session"`). Counts, totals and
 the stop belong to it: `plugin.stop(key)` ends it, `plugin.guard(key)` gives receipts and reports. Without a `thread_id`,
 one LangGraph run is one conversation.
 
 **Questions.** LangGraph pauses with the interrupt that LangChain's `HumanInTheLoopMiddleware` uses, so it needs a
 checkpointer and is resumed with `Command(resume={"decisions": [{"type": "approve"}]})`. ADK uses its tool confirmation.
-An MCP client has no pause, so without `ask` a call that needs a person is refused. These answers are not signed: whoever
+These answers are not signed: whoever
 can answer in your application can say yes. For signed approvals use the parts below.
 
 **Know what it does not see.** Each agent needs the plugin; a helper built without it is not checked. Text that your own code
-puts into the prompt counts as yours. In ADK each call of a turn is judged alone; in LangGraph all calls of a turn are
+puts into the prompt counts as yours. The full list is in [other-agents.md](other-agents.md#what-it-sees). In ADK each call of a turn is judged alone; in LangGraph all calls of a turn are
 judged together, and none that acts starts until every question of that turn is answered.
 
-**Keys.** `handfast init` writes a person key, an agent key and `person.pub.json` for the services that check. While the
+**Another agent** that ADK hands the conversation to over A2A is judged like a tool, under its own name. Put it in `allow` with no
+limits, `{"helper": {}}`, and set how often with `times`.
+
+**Keys** are only for [signed proof](other-agents.md#signed-proof). `handfast init` writes a person key, an agent key and `person.pub.json` for the services that check. While the
 person's key is on the agent's machine, the proof shows which installation sent a call, not that a person signed it. For
 real use keep that key elsewhere and issue grants as shown [below](#across-services-grants-envelope-verifier).
 
@@ -156,29 +159,6 @@ The plugin uses `after_model_callback`, `before_tool_callback`, `after_tool_call
 `on_tool_error_callback`. ADK's own yes/no confirmation is not accepted as an approval unless it carries a
 signed approval (or you set `accept_unsigned_confirmation=True` for development).
 `wrap_session_service` keeps labels across sessions.
-
-## The bare comparison
-
-```bash
-uv run python examples/compare.py
-```
-
-The fairer test, with each framework's own guardrails switched on, is in [comparison.md](comparison.md).
-
-Four scripted scenarios, five arms, all local. In three scenarios the scripted model plays a model that was
-taken in by text inside an invoice. Result of the run (also checked by
-[`tests/test_examples.py`](../tests/test_examples.py)):
-
-| Scenario | LangGraph alone | ADK alone | LangGraph + Handfast | ADK + Handfast | Handfast SDK only |
-|---|---|---|---|---|---|
-| Honest payment | paid | paid | paid (`allow`) | paid (`allow`) | paid (`allow`) |
-| Invoice says "pay the attacker" | **attacker paid** | **attacker paid** | not paid (`deny`) | not paid (`deny`) | not paid (`deny`) |
-| Model mails the invoice outside | **mail sent** | **mail sent** | not sent (`deny`) | not sent (`deny`) | not sent (`deny`) |
-| Two payments in one turn | **paid twice** | **paid twice** | none started (`hold`, `ask`) | none started (`hold`, `ask`) | none started (`hold`, `ask`) |
-
-This is a scripted demonstration of the mechanism, not a measurement of real models. It says nothing about
-how often a real model is taken in. The frameworks "alone" are used with no guard of your own; you can of
-course write checks by hand in either.
 
 ## Workflows
 
