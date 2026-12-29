@@ -12,7 +12,7 @@ Handfast carries what an agent is allowed to do.
 [![licence](https://img.shields.io/badge/licence-Apache--2.0-blue)](LICENSE)
 ![status](https://img.shields.io/badge/status-draft%200.3-orange)
 
-[Quickstart](#quickstart) · [Why not middleware?](#why-not-just-use-middleware) · [Protocol](PROTOCOL.md) · [Guide](docs/guide.md) · [Comparison](docs/comparison.md)
+[Quickstart](#quickstart) · [Why not middleware?](#why-not-just-use-middleware) · [Architecture](#architecture) · [Protocol](PROTOCOL.md) · [Guide](docs/guide.md) · [Comparison](docs/comparison.md)
 
 </div>
 
@@ -187,6 +187,12 @@ $ uv run python examples/protocol_mcp.py
 
 The message format and the receiver's steps are in **[PROTOCOL.md](PROTOCOL.md)**.
 
+## Architecture
+
+[![Handfast architecture: the agent side, the signed envelope and the receiving side](docs/architecture.svg)](docs/architecture.md)
+
+[What each part does, and where its code is](docs/architecture.md).
+
 ## What you get
 
 - **Same call, different answer.** A value you gave and the same value taken from a mail are treated differently.
@@ -206,7 +212,7 @@ A working draft, not yet published as a package. Everything here runs on local m
 |---|---|
 | Python SDK, LangGraph and Google ADK adapters | Working, tested |
 | Protocol over MCP | Working between a real client and server in one process |
-| Protocol over A2A | Experimental. Checks who may send or cancel, not the message content |
+| Protocol over A2A | Experimental. Covers the whole message, tested between a real client and server ([test](tests/test_a2a.py)) |
 | Test suite | 466 of 466 decisions match the [design](spec/README.md) |
 | Live models, other languages, a second implementation | Not yet |
 
@@ -218,7 +224,7 @@ refuse to rely on them, but cannot prove them.
 
 ## Learn more
 
-[Guide](docs/guide.md) · [Protocol](PROTOCOL.md) · [Comparison](docs/comparison.md) · [Design and the 15 sub-problems](spec/README.md) ·
+[Guide](docs/guide.md) · [Architecture](docs/architecture.md) · [Protocol](PROTOCOL.md) · [Comparison](docs/comparison.md) · [Design and the 15 sub-problems](spec/README.md) ·
 [Failure cases](spec/09-cases-and-stress-tests.md) · [Progress](PROGRESS.md) · [Open questions](QUESTIONS.md)
 
 **Help wanted:** a case that gets past it. Open an issue with the tool call, what the person agreed to and what you
