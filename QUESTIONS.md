@@ -16,8 +16,9 @@ Each entry has the reading that was built. The stricter reading was taken where 
    are hashed as their JSON text under a separate domain tag; a grant travels as a JSON string inside the JWS.
 6. **Grant token format** (11, "compare Tenuo, biscuit-python and a JWS chain"). Built: a JWS chain, each
    link signed by the holder of the one before. The comparison was not made.
-7. **Name and domain** (11.6) are not decided. The extension URI uses `handfast.example`. The licence was decided on
-   29 December 2026: Apache-2.0.
+7. **Name, licence and identifiers** (11.6). Decided by the owner on 29 December 2026: the name stays Handfast, the
+   licence is Apache-2.0. Built: the extension names sit under the project's GitHub account instead of
+   `handfast.example`, because 7.1 wants an address the project owns before anything is published.
 8. **A2A refusal.** AGENTS.md says a hook must not raise to refuse. The installed a2a-sdk gives
    `wrap_server_call` no other way to refuse a request than an `A2AError`, so the plugin raises
    `InvalidRequestError` with no reason in it. MCP returns an error result and does not raise.

@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.12"
 resolution-markers = [
     "python_full_version >= '3.15' and platform_python_implementation != 'PyPy' and sys_platform == 'win32'",
@@ -653,7 +653,7 @@ wheels = [
 
 [[package]]
 name = "handfast"
-version = "0.1.0.dev0"
+version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "cryptography" },
@@ -690,13 +690,13 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "a2a-sdk", marker = "extra == 'a2a'", specifier = "==1.4.1" },
+    { name = "a2a-sdk", marker = "extra == 'a2a'", specifier = ">=1.4.1,<1.5" },
     { name = "cryptography", specifier = ">=43" },
-    { name = "google-adk", marker = "extra == 'adk'", specifier = "==2.17.1" },
+    { name = "google-adk", marker = "extra == 'adk'", specifier = ">=2.17.1,<3" },
     { name = "joserfc", specifier = ">=1.0" },
-    { name = "langchain", marker = "extra == 'langgraph'", specifier = "==1.7.1" },
-    { name = "langgraph", marker = "extra == 'langgraph'", specifier = "==1.3.6" },
-    { name = "mcp", marker = "extra == 'mcp'", specifier = "==2.4.1" },
+    { name = "langchain", marker = "extra == 'langgraph'", specifier = ">=1.7.1,<2" },
+    { name = "langgraph", marker = "extra == 'langgraph'", specifier = ">=1.3.6,<2" },
+    { name = "mcp", marker = "extra == 'mcp'", specifier = ">=2.4.1,<2.5" },
     { name = "pydantic", specifier = ">=2.9,<3" },
     { name = "pyyaml", specifier = ">=6" },
     { name = "rfc8785", specifier = ">=0.1.4" },

@@ -1,0 +1,40 @@
+# Publishes the version in pyproject.toml to PyPI. Started by hand: Actions, release, Run workflow.
+# There is no password or token: PyPI trusts this repository, this file and the "pypi" environment.
+name: release
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --all-extras --python 3.12
+      - run: uv run ruff check . && uv run mypy src/handfast && uv run pytest -q
+      - run: uv build
+      - run: uvx twine check --strict dist/*
+      - name: Try the built package on its own
+        run: |
+          uv venv --python 3.12 /tmp/clean
+          uv pip install --python /tmp/clean dist/*.whl
+          cp examples/quickstart.py /tmp/quickstart.py
+          cd /tmp && clean/bin/python quickstart.py && clean/bin/handfast --help
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

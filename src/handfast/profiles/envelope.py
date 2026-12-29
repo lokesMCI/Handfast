@@ -11,9 +11,10 @@ from handfast.core.objects import Action
 from handfast.oversight.signing import Signer
 
 VERSION = "0.3"
-URI = "https://handfast.example/ext/guard/v0"  # placeholder domain, see 7.1
-MCP_EXTENSION = "example.handfast/guard"
-MCP_KEY = "example.handfast/envelope"
+# Names under addresses the project owns (7.1). They are identifiers: nothing is fetched from them.
+URI = "https://github.com/lokesMCI/Handfast/ext/guard/v0"
+MCP_EXTENSION = "io.github.lokesmci/handfast-guard"
+MCP_KEY = "io.github.lokesmci/handfast-envelope"
 
 
 def _label(lab: Label) -> dict[str, Any]:

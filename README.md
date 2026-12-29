@@ -7,6 +7,9 @@
 MCP connects agents to tools. A2A connects agents to each other.<br>
 Handfast carries what an agent is allowed to do.
 
+Handfast lets each action an AI agent takes carry signed proof of what you allowed,<br>
+so the service receiving it can refuse anything outside those limits.
+
 [![tests](https://github.com/lokesMCI/Handfast/actions/workflows/ci.yml/badge.svg)](https://github.com/lokesMCI/Handfast/actions/workflows/ci.yml)
 ![python](https://img.shields.io/badge/python-3.12%2B-blue)
 [![licence](https://img.shields.io/badge/licence-Apache--2.0-blue)](LICENSE)
@@ -206,7 +209,7 @@ The message format and the receiver's steps are in **[PROTOCOL.md](PROTOCOL.md)*
 
 ## Status
 
-A working draft, not yet published as a package. Everything here runs on local mocks.
+Version 0.1.0, a working draft. The examples and tests run on local mocks.
 
 | Part | State |
 |---|---|
