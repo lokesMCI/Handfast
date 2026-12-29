@@ -92,12 +92,12 @@ for an argument) and `unattended`.
 | | MCP | A2A (experimental) |
 |---|---|---|
 | Announced as | not announced yet | an `AgentExtension` on the agent card |
-| Carried in | `_meta["example.handfast/envelope"]` of `tools/call` | `metadata["https://handfast.example/ext/guard/v0"]` |
+| Carried in | `_meta["io.github.lokesmci/handfast-envelope"]` of `tools/call` | `metadata["https://github.com/lokesMCI/Handfast/ext/guard/v0"]` |
 | Checked in | server middleware `on_call_tool` | `wrap_server_call` |
 | What is bound | tool name and every argument | the whole request: text, files, links, data, task, reply address and metadata. For a cancel, the task ID |
 | A refusal is | a tool result with `isError` | an `InvalidRequestError` |
 
-`handfast.example` is a placeholder until the project has a domain.
+These names are identifiers under the project's GitHub account. Nothing is fetched from them.
 
 ### Over A2A
 

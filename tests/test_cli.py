@@ -57,3 +57,9 @@ def test_manifest_draft_is_strict_and_diff_sees_a_change(tmp_path: Path, capsys:
     assert main(["manifest", "diff", str(a), str(b)]) == 0
     (b / "t.yaml").write_text("tool: t\nargs: {x: content}\nclass: R1\negress: false\n")
     assert main(["manifest", "diff", str(a), str(b)]) == 1
+
+
+def test_suite_without_the_cases_says_where_they_are(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """The installed package does not carry the design cases."""
+    assert main(["suite", str(tmp_path / "none")]) == 2
+    assert "spec/cases" in capsys.readouterr().out

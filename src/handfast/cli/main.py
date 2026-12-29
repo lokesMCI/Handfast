@@ -134,6 +134,11 @@ def cmd_suite(args: argparse.Namespace) -> int:
 
     total = wrong = 0
     path = Path(args.dir)
+    if not path.exists():
+        print(
+            f"{path} not found. The cases are in the repository: https://github.com/lokesMCI/Handfast/tree/main/spec/cases"
+        )
+        return 2
     for case in load_cases(path / "breakage-suite.json" if path.is_dir() else path):
         if not case.get("sim"):
             continue
