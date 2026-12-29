@@ -75,6 +75,6 @@ def test_local_links_in_the_docs_exist() -> None:
     import re
 
     root = Path(__file__).parents[1]
-    for page in ("README.md", "PROTOCOL.md", "docs/guide.md", "docs/comparison.md"):
+    for page in ("README.md", "PROTOCOL.md", "docs/guide.md", "docs/comparison.md", "docs/architecture.md"):
         for link in re.findall(r"\]\(([^)#:]+)(?:#[^)]*)?\)", (root / page).read_text()):
             assert ((root / page).parent / link).exists(), (page, link)

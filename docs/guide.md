@@ -127,7 +127,9 @@ The verifier recomputes the digest from the call as it arrived, walks the grant 
 audience, time, single use, call counts, sums, where each value came from, and the stop status. It is wired into:
 
 - **MCP** (`handfast.profiles.mcp.HandfastServerMiddleware`): the envelope travels in `_meta`.
-- **A2A** (`handfast.profiles.a2a.HandfastServerPlugin`, experimental): the envelope travels in request metadata.
+- **A2A** (`handfast.profiles.a2a`, experimental): `HandfastClientPlugin` signs each outgoing message and
+  `HandfastServerPlugin` checks it. The envelope covers the whole message. If a person must agree first, the client raises
+  `NotSent`, and `error.result.card` is what to show them. `manifests(partner_url)` describes the two A2A tools for both sides.
 - **Gateway** (`handfast.gateway.Gateway`): holds credentials so the agent process has none.
 
 ## Command line

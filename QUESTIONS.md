@@ -25,5 +25,9 @@ Each entry has the reading that was built. The stricter reading was taken where 
 10. **Origin labels on the receiving side.** 7.2 says labels "may lower trust, never raise it" but not what the receiver
     does with a low one. Built: the same G4 and G8 as the local gate, on labels capped by the receiver's `ceiling`. A
     missing label is `untrusted`. Only an approval of the exact digest clears it.
-11. **A2A binds no message content.** The digest for `send_message` covers empty arguments, so a changed message is not
-    noticed. Proposed: put a hash of the message parts in the action. Not built; `PROTOCOL.md` says so.
+11. **What A2A binds.** 7.5 lists only shared commitments (`pay`, `disclose`, ...). Built: a hash of the whole
+    `SendMessageRequest`, because it needs no agreement on meaning. The commitments are still open.
+12. **A2A methods with no envelope.** 7.3 wants signed HTTP headers for reads. Not built: reads pass on the host's own login,
+    and every method that is neither known nor a read is refused.
+13. **Refusing on the A2A client side.** The SDK lets a client plugin cancel a request only by raising, so
+    `HandfastClientPlugin` raises `NotSent` with the verdict. Same reading as 8.

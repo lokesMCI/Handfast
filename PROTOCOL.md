@@ -94,10 +94,26 @@ for an argument) and `unattended`.
 | Announced as | not announced yet | an `AgentExtension` on the agent card |
 | Carried in | `_meta["example.handfast/envelope"]` of `tools/call` | `metadata["https://handfast.example/ext/guard/v0"]` |
 | Checked in | server middleware `on_call_tool` | `wrap_server_call` |
-| What is bound | tool name and every argument | that this agent may send a message, or cancel this task. **The message content is not bound** |
+| What is bound | tool name and every argument | the whole request: text, files, links, data, task, reply address and metadata. For a cancel, the task ID |
 | A refusal is | a tool result with `isError` | an `InvalidRequestError` |
 
 `handfast.example` is a placeholder until the project has a domain.
+
+### Over A2A
+
+Agents on A2A do not show each other their tools, so there are two actions with fixed names:
+
+| Action | Arguments | Used for |
+|---|---|---|
+| `a2a.send_message` | `content`: the message hash | sending, with or without streaming |
+| `a2a.cancel_task` | `id`: the task | cancelling |
+
+The **message hash** is SHA-256 over `handfast/a2a-message/v1`, one zero byte, and the canonical JSON (RFC 8785) of the
+`SendMessageRequest` in its Protobuf JSON form, with only the envelope taken out. Both sides compute it from the request they
+hold. The step is the message ID, so the same message is accepted once.
+
+Reading a task needs no envelope, so who may read stays with the server's own login. Every other method is refused,
+including setting a push address for an existing task, because no grant can describe it yet.
 
 ## What the receiver does
 
@@ -133,6 +149,8 @@ The code is [`verifier/__init__.py`](src/handfast/verifier/__init__.py), about 3
 - **Shared budgets** that span several tools cannot be checked by one receiver, so a grant that uses one is refused there.
 - **MCP capability negotiation, receipts in replies and remote stop** are designed in [spec/07](spec/07-protocol-profile.md) and
   not built.
+- **Over A2A, a link is covered but not the file behind it.** The HTTP headers and the partner's reply are not signed either.
+  The reply is treated as outside text.
 - There is one implementation, in Python. No one outside this project has reviewed it.
 
 ## Writing your own

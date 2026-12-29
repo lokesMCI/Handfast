@@ -10,7 +10,7 @@ from handfast import Charter, Guard, Permit, Signer, Trust, eq, max_
 from handfast.authorization import GrantError, check_chain, issue_grant
 from handfast.core.objects import GrantLink
 from handfast.gateway import Gateway
-from handfast.profiles.envelope import MCP_KEY, URI, seal
+from handfast.profiles.envelope import MCP_KEY, seal
 from handfast.verifier import Verifier
 
 AUD = "https://pay.example/mcp"
@@ -152,43 +152,6 @@ def test_mcp_middleware_refuses_with_a_result_not_an_exception() -> None:
     assert bad.is_error and ran == [] and "G" not in bad.content[0].text
     assert asyncio.run(mw.on_call_tool(None, params(client_meta(w.envelope())), call_next)) == "ok"
     assert MCP_KEY in client_meta("x")
-
-
-def test_a2a_plugin_checks_the_envelope_in_the_wrap_hook() -> None:
-    from a2a.utils.errors import InvalidRequestError
-
-    from handfast.profiles.a2a import TASK_TOOL, HandfastServerPlugin, agent_extension
-
-    assert agent_extension().required and agent_extension().uri == URI
-    issuer, agent = Signer.generate("org"), Signer.generate("agent")
-    permit = Permit(tool=TASK_TOOL, unattended=True)
-    g = Guard(Charter(task_id="t2", permits=(permit,)), {TASK_TOOL: {"args": {}, "class": "R1", "egress": False}})
-    root = issue_grant(g.state.chains["root"][0], issuer, agent.public()["jwk"])
-    res = g.check_call(TASK_TOOL, {})
-    assert res.action is not None
-    own = {TASK_TOOL: {"args": {}, "class": "R1", "egress": False}}  # the receiver's own view of the tool
-    plugin = HandfastServerPlugin(Verifier("https://partner.example/a2a", Trust(issuer), manifests=own))
-    strict = HandfastServerPlugin(Verifier("https://partner.example/a2a", Trust(issuer)))  # unknown tool: strictest
-
-    async def call() -> str:
-        return "handled"
-
-    def request(meta: dict[str, str]) -> Any:
-        return SimpleNamespace(method="send_message", payload=SimpleNamespace(metadata=meta, message=None))
-
-    import time
-
-    token = seal(res.action, [root], agent, audience="https://partner.example/a2a", now=time.time())
-    assert asyncio.run(plugin.wrap_server_call(request({URI: token}), call)) == "handled"
-    with pytest.raises(InvalidRequestError):
-        asyncio.run(plugin.wrap_server_call(request({}), call))
-    again = seal(res.action, [root], agent, audience="https://partner.example/a2a", now=time.time())
-    for p, meta in ((strict, {URI: again}), (plugin, {URI: again})):  # no manifest; then the same step again
-        with pytest.raises(InvalidRequestError):
-            asyncio.run(p.wrap_server_call(request(meta), call))
-    cancel = SimpleNamespace(method="cancel_task", payload=SimpleNamespace(metadata={URI: again}, id="task-9"))
-    with pytest.raises(InvalidRequestError):  # a grant to send a message is not a grant to cancel a task
-        asyncio.run(plugin.wrap_server_call(cancel, call))
 
 
 def test_verifier_uses_its_own_class_counts_calls_and_needs_checks() -> None:
