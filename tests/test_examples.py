@@ -90,3 +90,13 @@ def test_local_links_in_the_docs_exist() -> None:
     for page in ("README.md", "PROTOCOL.md", "docs/guide.md", "docs/comparison.md", "docs/architecture.md"):
         for link in re.findall(r"\]\(([^)#:]+)(?:#[^)]*)?\)", (root / page).read_text()):
             assert ((root / page).parent / link).exists(), (page, link)
+
+
+def test_every_readme_diagram_has_its_picture_for_pypi() -> None:
+    import re
+
+    root = Path(__file__).parents[1]
+    text = (root / "README.md").read_text()
+    named = re.findall(r"<!-- diagram: ([\w-]+) -->\n```mermaid\n", text)
+    assert len(named) == text.count("```mermaid")
+    assert sorted(named) == sorted(p.stem for p in (root / "docs/diagrams").glob("*.png"))

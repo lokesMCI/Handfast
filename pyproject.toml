@@ -1,6 +1,6 @@
 [project]
 name = "handfast"
-version = "0.2.0"
+version = "0.2.1"
 description = "Make your AI agent safer with one line: a plugin for LangGraph, Google ADK, MCP and A2A. The agent safety protocol."
 dynamic = ["readme"]
 requires-python = ">=3.12"
@@ -64,14 +64,14 @@ packages = ["src/handfast"]
 [tool.hatch.build.targets.sdist]
 include = ["/src", "/manifests", "/README.md", "/PROTOCOL.md", "/LICENSE"]
 
-# PyPI shows the README without diagrams and with links that need a full address.
+# PyPI does not draw Mermaid and needs full addresses: diagrams become the pictures in docs/diagrams.
 [tool.hatch.metadata.hooks.fancy-pypi-readme]
 content-type = "text/markdown"
 fragments = [{ path = "README.md" }]
 
 [[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
-pattern = '(?s)```mermaid\n.*?```\n\n'
-replacement = ""
+pattern = '(?s)<!-- diagram: ([\w-]+) -->\n```mermaid\n.*?```'
+replacement = '![\1](https://raw.githubusercontent.com/lokesMCI/Handfast/main/docs/diagrams/\1.png)'
 
 [[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
 pattern = '\]\((docs/[\w-]+\.svg)\)'
