@@ -50,11 +50,15 @@ def cmd_init(args: argparse.Namespace) -> int:
         signer.save(path)
         trust.add(signer)
     trust.save(root / "issuers.json")
+    Trust(Signer.load(keys / "person.key.json")).save(root / "person.pub.json")  # what a service needs to know
     (keys / ".gitignore").write_text("*\n")
     cfg = root / CONFIG
     if not cfg.exists():
         cfg.write_text("charter: charter.json\nmanifests: manifests/\nstore: sqlite:///handfast.db\nmode: advisory\n")
-    print(f"Wrote {cfg}, manifests/, issuers.json and development keys in {keys}/ (never use them in production).")
+    print(
+        f"Wrote {cfg}, manifests/, issuers.json, person.pub.json and development keys in {keys}/ "
+        "(never use them in production)."
+    )
     return 0
 
 

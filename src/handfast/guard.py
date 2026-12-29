@@ -673,6 +673,29 @@ class Guard:
         self.state.approvals.append(ap)
         return ap if self._persist([]) else None
 
+    def approve_result(self, result: Result, by: str = "person") -> Approval | None:
+        """A person said yes to this exact result, in the host's own approval screen. Not signed.
+
+        For adapters that show several questions at once, where ``approve`` only knows the last one."""
+        a = result.action
+        if a is None or result.verdict != "ask" or result.parked or by == "agent" or by in self.state.chains:
+            return None
+        named = self.charter.approvers.get(a.tool)
+        if named is not None and by not in named:
+            return None
+        ap = Approval(
+            id=new_id("ap"),
+            task=self.charter.task_id,
+            action_id=a.action_id,
+            step_key=a.step_key,
+            digest=a.digest,
+            clears=tuple(sorted({r.rule for r in result.reasons if r.verdict == "ask"})),
+            approver=by,
+            expires_at=self.clock() + APPROVAL_TTL,
+        )
+        self.state.approvals.append(ap)
+        return ap if self._persist([]) else None
+
     def parked(self) -> list[Pending]:
         return list(self.state.parked)
 
@@ -861,6 +884,14 @@ class Guard:
             return
         self._persist(self.state.receipts)
 
+    def suspend(self, result: Result) -> None:
+        """The host paused the tool before it finished and will call it again: forget that it started."""
+        a = result.action
+        if a is not None:
+            self._live.pop(a.step_key, None)
+            self.state.sent = [s for s in self.state.sent if s.step_key != a.step_key]
+            self._persist([])
+
     def run(self, tool: str, args: Mapping[str, Any], fn: Callable[..., Any], **kw: Any) -> tuple[Result, Any]:
         """Check, then call ``fn(**args)`` only if allowed. Returns (result, output or None)."""
         res = self.check_call(tool, args, **kw)
@@ -888,6 +919,21 @@ class Guard:
         if not same:
             self.tool_changed(name)
         return same
+
+    def describe_tool(self, manifest: Manifest, permit: Permit) -> None:
+        """Set the facts and the root permit for one tool. The permit keeps its place, so counts stay with it."""
+        name = manifest.tool
+        self.manifests[name], self.pins[name] = manifest, tool_pin(manifest)
+        root = self.state.chains["root"][0]
+        permits = list(root.permits)
+        at = next((i for i, p in enumerate(permits) if p.tool == name), None)
+        if at is None:
+            permits.append(permit)
+        else:
+            permits[at] = permit
+        self.state.chains["root"] = (root.model_copy(update={"permits": tuple(permits)}),)
+        self.charter = self.charter.model_copy(update={"permits": tuple(permits)})
+        self._persist([])
 
     def tool_changed(self, name: str) -> None:
         self.state.changed.add(name)

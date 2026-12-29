@@ -61,14 +61,26 @@ def test_protocol_over_a_real_mcp_client_and_server() -> None:
     assert len(seen) == 7 and [k for k, ok in seen.items() if ok] == ["the agent, inside its limits"]
 
 
-def test_readme_quickstart_is_the_file_that_runs(capsys: pytest.CaptureFixture[str]) -> None:
+def test_guide_quickstart_is_the_file_that_runs(capsys: pytest.CaptureFixture[str]) -> None:
     import runpy
 
     root = Path(__file__).parents[1]
     code = (root / "examples/quickstart.py").read_text().split('"""\n\n', 1)[1].rstrip()
-    assert code in (root / "README.md").read_text()
+    assert code in (root / "docs/guide.md").read_text()
     runpy.run_path(str(root / "examples/quickstart.py"))
     assert capsys.readouterr().out.split("\n")[:4] == ["allow", "ask", "deny", "[('acct:hosting', '120.00')]"]
+
+
+def test_plug_in_shows_what_the_readme_table_says() -> None:
+    import plug_in
+
+    out = plug_in.main()
+    hijack, total, fine = plug_in.CASES
+    for name in ("LangGraph", "Google ADK", "MCP client"):
+        assert out[hijack, name, False] == [("acct:attacker", "120.00")] and out[hijack, name, True] == []
+        assert len(out[total, name, False]) == 3 and len(out[total, name, True]) == 2
+        assert out[fine, name, False] == out[fine, name, True] == [("acct:hosting", "120.00")]
+    assert plug_in.mcp_server_checks() == [False, True]
 
 
 def test_local_links_in_the_docs_exist() -> None:
