@@ -14,7 +14,7 @@ Make the agent you already have safer with one line, in LangGraph, Google ADK, M
 ![python](https://img.shields.io/badge/python-3.12%2B-blue)
 [![licence](https://img.shields.io/badge/licence-Apache--2.0-blue)](LICENSE)
 
-[Three problems](#three-problems-one-protocol) · [Add it in one line](#add-it-in-one-line) · [Quick start](#quick-start) · [The protocol](#the-protocol) · [Why not middleware?](#why-not-just-use-middleware) · [Architecture](#the-whole-architecture) · [Guide](docs/guide.md)
+[Architecture](#architecture-what-you-can-use) · [Three problems](#three-problems-one-protocol) · [Add it in one line](#add-it-in-one-line) · [Quick start](#quick-start) · [The protocol](#the-protocol) · [Why not middleware?](#why-not-just-use-middleware) · [Guide](docs/guide.md)
 
 </div>
 
@@ -23,6 +23,15 @@ Make the agent you already have safer with one line, in LangGraph, Google ADK, M
 Handfast turns the agent you already have into a **controlled agent**. It plans freely. When it acts, Handfast checks the
 action against what you agreed to, and the action can carry signed proof of that, so the service that receives it can check
 it too.
+
+## Architecture: what you can use
+
+[![Handfast architecture: the line you add, the options and functions for each of the three problems, and the checks on the receiving side](docs/architecture.svg)](docs/architecture.md)
+
+Read it from the top: **add one line, set your rules,** and, if you run the service on the other side, **check it again**
+there. [Where to import each function](docs/architecture.md#where-to-import-it) · [What each option means](docs/guide.md#the-one-line-plugins)
+
+## How an action flows
 
 <!-- diagram: overview -->
 ```mermaid
@@ -315,12 +324,6 @@ uv run python examples/beyond_middleware.py
 
 These are scripted models and mock tools. They show the mechanism, not how often a real model is fooled. You could also
 write your own checks for these cases in either framework. [What we compared, and what we left out](docs/comparison.md).
-
-## The whole architecture
-
-[![Handfast architecture: the agent side, the signed envelope and the receiving side](docs/architecture.svg)](docs/architecture.md)
-
-[What each part does, and where its code is](docs/architecture.md).
 
 ## What you get
 

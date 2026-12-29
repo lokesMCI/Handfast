@@ -1,6 +1,26 @@
 # Architecture
 
-![Handfast architecture: the agent side, the signed envelope and the receiving side](architecture.svg)
+![Handfast architecture: the line you add, the options and functions for each of the three problems, and the checks on the receiving side](architecture.svg)
+
+The options are explained one by one in the [guide](guide.md#the-one-line-plugins).
+
+## Where to import it
+
+| What | Import |
+|---|---|
+| The one line | `from handfast.langgraph import Handfast`, or `handfast.adk`, `handfast.mcp`, `handfast.a2a` |
+| The receiving side in one line | `from handfast.mcp import HandfastServer`, or `handfast.a2a` |
+| Limits, `Guard`, `Charter`, `Permit`, `Signer`, `Trust` | `from handfast import max_, under, Guard, Charter, Permit, Signer, Trust` |
+| `QuarantinedReader` | `from handfast.hijacking import QuarantinedReader` |
+| `issue_grant` | `from handfast.authorization import issue_grant` |
+| `seal` | `from handfast.profiles.envelope import seal` |
+| `Verifier`, `Gateway` | `from handfast.verifier import Verifier`, `from handfast.gateway import Gateway` |
+
+`plugin` is the `Handfast(...)` you made. `plugin.guard(id)` gives the `Guard` of one conversation, and that has the functions
+written as `guard.…` in the picture. The `id` is the LangGraph `thread_id`, or `"app/user/session"` in Google ADK.
+
+The commands `doctor`, `parked`, `stop` and `bundle` work on a task with its own charter file, not on the conversations of the
+one-line plugins. For those, use `plugin.stop(id)` and `plugin.guard(id)`.
 
 ## One action, from start to end
 
