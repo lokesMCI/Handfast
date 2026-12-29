@@ -653,7 +653,7 @@ wheels = [
 
 [[package]]
 name = "handfast"
-version = "0.2.2"
+version = "0.3.0"
 source = { editable = "." }
 dependencies = [
     { name = "cryptography" },
@@ -701,7 +701,7 @@ requires-dist = [
     { name = "pyyaml", specifier = ">=6" },
     { name = "rfc8785", specifier = ">=0.1.4" },
 ]
-provides-extras = ["langgraph", "adk", "mcp", "a2a", "gateway"]
+provides-extras = ["langgraph", "adk", "mcp", "a2a"]
 
 [package.metadata.requires-dev]
 dev = [

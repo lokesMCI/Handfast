@@ -53,7 +53,12 @@ class World:
     """One partner agent, one sender, and a wire on which a test can change the request."""
 
     def __init__(
-        self, streaming: bool = False, tamper: Any = None, permits: tuple[Permit, ...] = (SEND,), strict: bool = True
+        self,
+        streaming: bool = False,
+        tamper: Any = None,
+        permits: tuple[Permit, ...] = (SEND,),
+        strict: bool = True,
+        door: bool = True,
     ) -> None:
         self.issuer, self.agent = Signer.generate("org", "device"), Signer.generate("agent")
         self.echo, self.stopped = Echo(), False
@@ -67,14 +72,14 @@ class World:
             version="1",
             default_input_modes=["text/plain"],
             default_output_modes=["text/plain"],
-            capabilities=AgentCapabilities(streaming=streaming, extensions=[agent_extension()]),
+            capabilities=AgentCapabilities(streaming=streaming, extensions=[agent_extension()] if door else []),
             supported_interfaces=[AgentInterface(protocol_binding="JSONRPC", url=AUD, protocol_version="1.0")],
         )
         handler = DefaultRequestHandlerV2(
             self.echo,
             InMemoryTaskStore(),
             card,
-            plugins=sequential(self.server),
+            plugins=sequential(self.server) if door else sequential(),
             validate_required_extensions=strict,
         )
         charter = Charter.draft(task_id="t", permits=permits, expires_in="1h").sign(self.issuer)

@@ -2,8 +2,11 @@
 
     from handfast.a2a import Handfast, HandfastServer
 
-    plugins = sequential(Handfast("https://helper.example"))        # you send messages to that agent
-    plugins = sequential(HandfastServer("https://helper.example"))  # you are that agent
+    set_global(sequential(Handfast("https://helper.example")))                         # you send messages to it
+    DefaultRequestHandlerV2(..., plugins=sequential(HandfastServer("https://helper.example")))  # you are it
+
+``set_global`` and ``sequential`` are in ``a2a.plugins.manager``. Set it before a client is made. It then covers
+every A2A client in the process, ADK's ``RemoteA2aAgent`` included.
 
 The receiver refuses a message without proof, a changed one and one that was sent before.
 """
@@ -19,6 +22,7 @@ from handfast.guard import Guard
 from handfast.oversight.charter import Charter
 from handfast.oversight.signing import Trust
 from handfast.profiles.a2a import (
+    _STATE,
     CANCEL_TOOL,
     TASK_TOOL,
     HandfastClientPlugin,
@@ -32,7 +36,11 @@ from handfast.wire import DEV_KEYS, Keys, Path
 
 
 class Handfast(HandfastClientPlugin):
-    """Signs each message to one agent, up to ``messages`` in ``hours``. After that it raises ``NotSent``."""
+    """Signs each message to one agent, up to ``messages`` in ``hours``. After that it raises ``NotSent``.
+
+    ``to`` is the agent's address, or the name on its card. Messages to other agents pass without a signature:
+    they must not hold a proof that was made for this one.
+    """
 
     def __init__(self, to: str, *, keys: str | Path = DEV_KEYS, messages: int = 20, hours: float = 24) -> None:
         pair = Keys(keys)
@@ -44,6 +52,18 @@ class Handfast(HandfastClientPlugin):
         guard = Guard(charter.sign(pair.person), manifests(to), trust=Trust(pair.person))
         grant = issue_grant(guard.state.chains["root"][0], pair.person, pair.agent.public()["jwk"])
         super().__init__(guard, [grant], pair.agent, audience=to)
+
+    def _is_for(self, call: Any) -> bool:
+        where = getattr(call.interface, "url", None)
+        return self.audience in (str(where).rstrip("/"), where, call.agent_card.name)
+
+    async def before_client_request(self, request: Any) -> None:
+        if self._is_for(request):
+            await super().before_client_request(request)
+
+    async def after_client_request(self, response: Any) -> None:
+        if _STATE in response.context.state:  # only what was signed here
+            await super().after_client_request(response)
 
 
 class HandfastServer(HandfastServerPlugin):

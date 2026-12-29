@@ -32,3 +32,7 @@ Each entry has the reading that was built. The stricter reading was taken where 
     and every method that is neither known nor a read is refused.
 13. **Refusing on the A2A client side.** The SDK lets a client plugin cancel a request only by raising, so
     `HandfastClientPlugin` raises `NotSent` with the verdict. Same reading as 8.
+14. **Handing over to a remote agent in ADK.** `transfer_to_agent` was read as a step inside the run. To a `RemoteA2aAgent` it
+    sends the conversation out, so it is now judged as an action with the agent's name. Later turns are not repeats; `times`
+    limits them.
+15. **Tools the model provider runs** (web search, code). They cannot be judged. Reading: their text is outside text.

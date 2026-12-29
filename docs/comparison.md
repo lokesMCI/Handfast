@@ -64,8 +64,20 @@ How to read it fairly:
 
 ## Is this new?
 
-The parts are not. Origin labels, narrowing grants and signed receipts all exist elsewhere, and other projects cover some of
-the same ground. [Tenuo](https://github.com/tenuo-ai/tenuo) has signed permits that narrow, with support for LangGraph, ADK,
-MCP and A2A. Microsoft FIDES, in its Agent Framework, has origin labels. What Handfast tries is to carry
-origin, agreement and authority **in one message** that the receiving side checks. Our notes on 22 related systems are in
-[spec/01](../spec/01-decision-and-novelty.md).
+The parts are not. Checked on 29 December 2026 from each project's own page. "Not mentioned" means only that: we did not test
+these projects.
+
+| | Origin of values | Totals across calls | Approval by a person | Proof for the receiver |
+|---|---|---|---|---|
+| **Handfast** | Outside text in the conversation; per value with `Guard` | Yes | Of one exact action | Optional, MCP and A2A |
+| [Tenuo](https://github.com/tenuo-ai/tenuo) | Not mentioned | Not mentioned | Yes, signed | Yes. Signed permits that narrow, for LangGraph, ADK, MCP and A2A |
+| [Microsoft Agent Governance Toolkit](https://github.com/microsoft/agent-governance-toolkit/blob/main/policy-engine/spec/SPECIFICATION.md), policy engine | Rules can use labels; the host tracks them | Not mentioned | Yes | Optional evidence, not checked by the runtime |
+| [adk-ifc-guard](https://pypi.org/project/adk-ifc-guard/) | Outside text in the session, for ADK | Not mentioned | Not described | Signed taint headers for A2A, not tested over HTTP by its own account |
+| [PCA for ADK](https://pypi.org/project/atlas-pca-google-adk/) | Not mentioned there | Not mentioned | Not mentioned | Yes. A proof for each action |
+
+Two proposals for signed permission in A2A are open as well: [#2585](https://github.com/a2aproject/A2A/issues/2585) and
+[#2725](https://github.com/a2aproject/A2A/issues/2725). If one of them is adopted, Handfast should use it.
+
+So the honest claim is narrow: **we have not found another project that puts the agreement, the outside text and the running totals
+behind one line for both LangGraph and Google ADK.** "Not found" is not proof. Earlier notes on 22 related systems are in
+[spec/01](../spec/01-decision-and-novelty.md). If you want signed permits first, look at Tenuo.

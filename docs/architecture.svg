@@ -3,21 +3,12 @@
 <text x="40" y="52" font-size="30" font-weight="700" fill="#1b2433" text-anchor="start">Handfast architecture: what you can use</text>
 <text x="40" y="80" font-size="16" font-weight="400" fill="#566275" text-anchor="start">Add one line, set the options you need, and go deeper with the functions behind it.</text>
 <text x="40" y="122" font-size="14" font-weight="700" fill="#5b3fa0" text-anchor="start">1  ADD ONE LINE</text>
-<rect x="40" y="134" width="290" height="66" rx="10" fill="#f4f0fc" stroke="#5b3fa0" stroke-width="1.5"/>
-<text x="54" y="158" font-size="15" font-weight="700" fill="#5b3fa0" text-anchor="start">LangGraph</text>
-<text x="54" y="184" font-size="13.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">middleware=[Handfast()]</text>
-<rect x="345" y="134" width="270" height="66" rx="10" fill="#f4f0fc" stroke="#5b3fa0" stroke-width="1.5"/>
-<text x="359" y="158" font-size="15" font-weight="700" fill="#5b3fa0" text-anchor="start">Google ADK</text>
-<text x="359" y="184" font-size="13.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">plugins=[Handfast()]</text>
-<rect x="630" y="134" width="360" height="66" rx="10" fill="#f4f0fc" stroke="#5b3fa0" stroke-width="1.5"/>
-<text x="644" y="158" font-size="15" font-weight="700" fill="#5b3fa0" text-anchor="start">MCP client</text>
-<text x="644" y="184" font-size="13.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">Client(url, middleware=[Handfast()])</text>
-<rect x="1005" y="134" width="280" height="66" rx="10" fill="#f4f0fc" stroke="#5b3fa0" stroke-width="1.5" stroke-dasharray="6 4"/>
-<text x="1019" y="158" font-size="15" font-weight="700" fill="#5b3fa0" text-anchor="start">A2A sender</text>
-<text x="1019" y="184" font-size="13.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">sequential(Handfast(url))</text>
-<rect x="1300" y="134" width="260" height="66" rx="10" fill="#f4f0fc" stroke="#5b3fa0" stroke-width="1.5"/>
-<text x="1314" y="158" font-size="15" font-weight="700" fill="#5b3fa0" text-anchor="start">Your own loop</text>
-<text x="1314" y="184" font-size="13.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">Guard(charter, tools)</text>
+<rect x="40" y="134" width="524" height="66" rx="10" fill="#f4f0fc" stroke="#5b3fa0" stroke-width="1.5"/>
+<text x="56" y="159" font-size="17" font-weight="700" fill="#5b3fa0" text-anchor="start">LangGraph</text>
+<text x="56" y="185" font-size="14.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">create_agent(…, middleware=[Handfast()])</text>
+<rect x="579" y="134" width="546" height="66" rx="10" fill="#f4f0fc" stroke="#5b3fa0" stroke-width="1.5"/>
+<text x="595" y="159" font-size="17" font-weight="700" fill="#5b3fa0" text-anchor="start">Google ADK</text>
+<text x="595" y="185" font-size="14.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">App(…, plugins=[Handfast()])</text>
 <path d="M577 200 V230" fill="none" stroke="#1b2433" stroke-width="2.2" marker-end="url(#k)"/>
 <rect x="40" y="234" width="1085" height="676" rx="16" fill="#f7f9fc" stroke="#7d8ba1" stroke-width="2"/>
 <text x="62" y="266" font-size="14" font-weight="700" fill="#5b3fa0" text-anchor="start">2  SET YOUR RULES</text>
@@ -79,8 +70,6 @@
 <text x="920" y="389" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">act inside your limits</text>
 <text x="778" y="414" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">never=[…]</text>
 <text x="920" y="414" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">never run</text>
-<text x="778" y="439" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">to=… keys=…</text>
-<text x="920" y="439" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">sign each MCP call</text>
 <line x1="778" y1="486" x2="1088" y2="486" stroke="#1f5fa8" stroke-opacity=".35"/>
 <text x="778" y="510" font-size="11.5" font-weight="700" fill="#566275" text-anchor="start">FUNCTIONS TO GO DEEPER</text>
 <text x="778" y="535" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">guard.delegate()</text>
@@ -122,14 +111,14 @@
 <text x="1206" y="752" font-size="14" font-weight="400" fill="#1b2433" text-anchor="middle">signature</text>
 <text x="1206" y="783" font-size="12" font-weight="400" fill="#566275" text-anchor="middle">in the request</text>
 <text x="1206" y="798" font-size="12" font-weight="400" fill="#566275" text-anchor="middle">metadata</text>
-<path d="M1104 778 H1146" fill="none" stroke="#1b2433" stroke-width="2.2" marker-end="url(#k)"/>
-<path d="M1262 690 H1286" fill="none" stroke="#1b2433" stroke-width="2.2" marker-end="url(#k)"/>
-<rect x="1290" y="234" width="270" height="676" rx="16" fill="#f7f9fc" stroke="#7d8ba1" stroke-width="2"/>
-<text x="1306" y="266" font-size="14" font-weight="700" fill="#5b3fa0" text-anchor="start">3  CHECK IT AGAIN</text>
+<path d="M1104 778 H1146" fill="none" stroke="#1b2433" stroke-width="2.2" marker-end="url(#k)" stroke-dasharray="7 5"/>
+<path d="M1262 690 H1286" fill="none" stroke="#1b2433" stroke-width="2.2" marker-end="url(#k)" stroke-dasharray="7 5"/>
+<rect x="1290" y="234" width="270" height="676" rx="16" fill="#ffffff" stroke="#7d8ba1" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="1306" y="266" font-size="14" font-weight="700" fill="#5b3fa0" text-anchor="start">EXTRA: CHECK IT AGAIN</text>
 <text x="1306" y="286" font-size="13.5" font-weight="400" fill="#566275" text-anchor="start">on the service that acts</text>
 <rect x="1304" y="300" width="242" height="172" rx="10" fill="#edf8f1" stroke="#1d7048" stroke-width="1.5"/>
 <text x="1318" y="326" font-size="15" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1d7048" text-anchor="start">HandfastServer(name)</text>
-<text x="1318" y="346" font-size="13.5" font-weight="400" fill="#566275" text-anchor="start">one line in MCP or A2A</text>
+<text x="1318" y="346" font-size="13.5" font-weight="400" fill="#566275" text-anchor="start">one line, optional</text>
 <text x="1318" y="372" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">trust=…</text>
 <text x="1422" y="372" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">keys you trust</text>
 <text x="1318" y="396" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">reads=[…]</text>
@@ -178,8 +167,6 @@
 <text x="1060" y="1014" font-size="14" font-weight="400" fill="#566275" text-anchor="start">write the evidence</text>
 <text x="1280" y="992" font-size="14.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">verify</text>
 <text x="1280" y="1014" font-size="14" font-weight="400" fill="#566275" text-anchor="start">check the evidence</text>
-<text x="40" y="1074" font-size="17" font-weight="700" fill="#1b2433" text-anchor="start">MCP connects agents to tools.   A2A connects agents to each other.   Handfast carries what an agent is allowed to do.</text>
-<text x="40" y="1104" font-size="14.5" font-weight="400" fill="#566275" text-anchor="start">The options in part 2 work in LangGraph, Google ADK and the MCP client. A2A takes keys=, messages= and hours=. Signing with to= and keys= is in the MCP client; the LangGraph and ADK plugins do not sign yet.</text>
-<line x1="1390" y1="1069" x2="1430" y2="1069" stroke="#5b3fa0" stroke-width="2" stroke-dasharray="6 4"/>
-<text x="1440" y="1074" font-size="14" font-weight="400" fill="#566275" text-anchor="start">experimental</text>
+<text x="40" y="1074" font-size="17" font-weight="700" fill="#1b2433" text-anchor="start">LangGraph and Google ADK decide what to do next.   Handfast decides whether this action is what you agreed to.</text>
+<text x="40" y="1104" font-size="14.5" font-weight="400" fill="#566275" text-anchor="start">The dashed part is optional: signed proof for another service or agent, over MCP or A2A. You can also use Guard(charter, tools) in a loop of your own.</text>
 </svg>

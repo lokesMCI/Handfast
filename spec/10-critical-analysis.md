@@ -1,6 +1,6 @@
 # 10. Critical analysis
 
-This is what our own critics found, what we changed, and what we did not solve. The full critique is in [working/critique.md](working/critique.md).
+This is what our own critics found, what we changed, and what we did not solve. The full critique is in the git history, as `spec/working/critique.md`.
 
 ## 10.1 Verdict in four sentences
 

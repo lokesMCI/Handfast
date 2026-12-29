@@ -6,8 +6,9 @@
     server = MCPServer("bank", middleware=[HandfastServer("https://pay.example")])  # you offer tools
 
 The client side takes the rules of :class:`handfast.plug.Plug`. With ``to`` it also signs each call, so the
-server side can check it. An agent built with LangGraph or ADK does not need the client line: the plugin
-there already covers the MCP tools it uses.
+server side can check it. An agent built with LangGraph or ADK needs the client line only for that proof: the
+plugin there already checks the MCP tools it uses. Then write ``Handfast(to="bank")`` without rules. A call that is
+the very tool call the agent's plugin allowed, same name and same values, is signed on that decision.
 """
 
 from __future__ import annotations
@@ -21,7 +22,7 @@ from mcp_types import CallToolResult, TextContent
 
 from handfast.core.canonical import digest_of
 from handfast.guard import REFUSAL
-from handfast.plug import DONE, Plug, plain
+from handfast.plug import DONE, STEP, Plug, plain
 from handfast.profiles.mcp import HandfastServerMiddleware, client_meta
 from handfast.wire import DEV_KEYS, Keys, Path, service_verifier
 
@@ -56,6 +57,15 @@ class Handfast(Plug):
                     c.guard.observe("untrusted", source=message.method)
             return got
         name, args = str(message.params.get("name")), dict(message.params.get("arguments") or {})
+        step_now = STEP.get()
+        if self._keys is not None and step_now is not None and step_now.result.action is not None:
+            c0, act = step_now.conversation, step_now.result.action
+            if act.tool == name and plain(step_now.args) == plain(args):  # the agent's own plugin decided this call
+                try:
+                    token = self._keys.envelope(c0, act, args, self.to or "", act.digest in c0.approved)
+                except Exception:  # not signed, so not sent
+                    return _refused(REFUSAL)
+                return await call_next(message.with_meta(client_meta(token)))
         same = digest_of([name, plain(args)], b"handfast/mcp-call/v1")
         again = "inputResponses" in message.params or "requestState" in message.params
         step = self._waiting.pop(same, None) if again else None  # the server asked for input: the same step goes on

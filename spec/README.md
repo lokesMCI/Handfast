@@ -84,6 +84,5 @@ It cannot spot a lie in ordinary text, prove a tool is honest, make a person thi
 | 9 | [Cases and stress tests](09-cases-and-stress-tests.md) | Where a normal agent fails |
 | 10 | [Critical analysis](10-critical-analysis.md) | What is weak |
 | 11 | [Build plan](11-build-plan.md) | Milestones and stop limits |
-| 12 | [Plan for Devin](devin/devin-plan.md) and [prompt for Devin](devin/devin-prompt.md) | Handing the build to Devin |
 
-Research notes and earlier drafts are in [working/](working/). They are kept as a record. Where they differ, documents 1 to 11 win.
+Research notes and earlier drafts were removed on 29 December 2026. They are in the git history, under `spec/working/`.
