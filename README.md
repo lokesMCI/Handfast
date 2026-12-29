@@ -9,6 +9,7 @@ Handfast carries what an agent is allowed to do.
 
 [![tests](https://github.com/lokesMCI/Handfast/actions/workflows/ci.yml/badge.svg)](https://github.com/lokesMCI/Handfast/actions/workflows/ci.yml)
 ![python](https://img.shields.io/badge/python-3.12%2B-blue)
+[![licence](https://img.shields.io/badge/licence-Apache--2.0-blue)](LICENSE)
 ![status](https://img.shields.io/badge/status-draft%200.3-orange)
 
 [Quickstart](#quickstart) · [Why not middleware?](#why-not-just-use-middleware) · [Protocol](PROTOCOL.md) · [Guide](docs/guide.md) · [Comparison](docs/comparison.md)
