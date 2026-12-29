@@ -1,0 +1,70 @@
+[project]
+name = "handfast"
+version = "0.1.0.dev0"
+description = "A fixed-code safety gate in front of every action an AI agent takes. Sits beside LangGraph and Google ADK."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "Apache-2.0 (proposed, not decided; see QUESTIONS.md)" }
+dependencies = [
+    "pydantic>=2.9,<3",
+    "rfc8785>=0.1.4",
+    "cryptography>=43",
+    "joserfc>=1.0",
+    "pyyaml>=6",
+]
+
+[project.optional-dependencies]
+langgraph = ["langgraph==1.3.6", "langchain==1.7.1"]
+adk = ["google-adk==2.17.1"]
+mcp = ["mcp==2.4.1"]
+a2a = ["a2a-sdk==1.4.1"]
+gateway = []
+
+[project.scripts]
+handfast = "handfast.cli.main:main"
+
+[dependency-groups]
+dev = [
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "pytest>=8",
+    "pytest-asyncio>=0.24",
+    "hypothesis>=6.100",
+    "types-pyyaml",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/handfast"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"manifests" = "handfast/_manifests"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["spec"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["SIM108", "RUF012", "B008"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["rfc8785.*", "joserfc.*", "google.*", "a2a.*", "mcp.*", "langchain.*", "langgraph.*", "langchain_core.*", "yaml.*"]
+ignore_missing_imports = true
+follow_imports = "skip"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+addopts = "-m 'not live'"
+markers = ["live: needs a model key and a budget; run only when asked"]
+filterwarnings = ["ignore::DeprecationWarning", "ignore::UserWarning"]

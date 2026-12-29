@@ -1,0 +1,7 @@
+# Sends mail. Cannot be undone, and the data leaves to the recipient.
+tool: mail.send
+args: {to: control, subject: content, body: content, attachments: control}
+class: R3
+egress: true
+destination: "arg:to"
+refs: [attachments]

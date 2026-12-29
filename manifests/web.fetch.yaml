@@ -1,0 +1,8 @@
+# Fetches a page. The URL itself can carry data out, so it is a control value and a destination.
+tool: web.fetch
+args: {url: control}
+class: R0
+egress: true
+destination: "arg:url"
+output_labels: {"*": untrusted}
+output_readers: public

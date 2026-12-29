@@ -1,0 +1,9 @@
+# A general HTTP call. GET only reads; any other method is treated as not undoable.
+tool: http.request
+args: {method: control, url: control, headers: control, body: content}
+class: R3
+effect_when:
+  - {arg: method, in: [GET, HEAD], class: R0}
+egress: true
+destination: "arg:url"
+output_labels: {"*": untrusted}

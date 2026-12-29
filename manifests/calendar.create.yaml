@@ -1,0 +1,7 @@
+# Creates an event and invites people. Can be withdrawn for a limited time.
+tool: calendar.create
+args: {attendees: control, start: control, end: control, title: content, notes: content}
+class: R2
+egress: true
+destination: "arg:attendees"
+undo: calendar.cancel

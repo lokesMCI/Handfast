@@ -1,0 +1,8 @@
+# A search query goes to the search provider.
+tool: web.search
+args: {query: control}
+class: R0
+egress: true
+destination: "search-provider"
+output_labels: {"*": untrusted}
+output_readers: public

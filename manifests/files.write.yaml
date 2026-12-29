@@ -1,0 +1,6 @@
+# Writes a file. The agent can undo it (the old content is kept by the host).
+tool: files.write
+args: {path: control, content: content}
+class: R1
+egress: false
+undo: files.restore
