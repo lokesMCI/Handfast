@@ -1,118 +1,185 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 990" role="img" aria-label="Handfast architecture: agent side, signed envelope, receiving side" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif"><defs><marker id="k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1b2433"/></marker><marker id="r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b4402f"/></marker></defs>
-<rect x="0" y="0" width="1500" height="1010" rx="0" fill="#ffffff" stroke="#ffffff" stroke-width="1.5"/>
-<text x="40" y="52" font-size="30" font-weight="700" fill="#1b2433" text-anchor="start">Handfast architecture</text>
-<text x="40" y="80" font-size="16" font-weight="400" fill="#566275" text-anchor="start">The agent plans freely. Each action carries proof of what a person agreed to, and the receiving side checks it again.</text>
-<rect x="330" y="108" width="330" height="94" rx="10" fill="#f4f0fc" stroke="#5b3fa0" stroke-width="1.5"/>
-<text x="346" y="135" font-size="16" font-weight="700" fill="#5b3fa0" text-anchor="start">You</text>
-<text x="346" y="159" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">Agree once: tools, values, totals, end date</text>
-<text x="346" y="180" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">Approve one exact action, or press stop</text>
-<rect x="690" y="108" width="290" height="94" rx="10" fill="#f4f0fc" stroke="#5b3fa0" stroke-width="1.5"/>
-<text x="706" y="135" font-size="16" font-weight="700" fill="#5b3fa0" text-anchor="start">Operator</text>
-<text x="706" y="159" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">Describes each tool in a manifest</text>
-<text x="706" y="180" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">Holds keys, reads the evidence</text>
-<rect x="30" y="330" width="190" height="140" rx="10" fill="#fdf1ee" stroke="#b4402f" stroke-width="1.5"/>
-<text x="46" y="357" font-size="16" font-weight="700" fill="#b4402f" text-anchor="start">Outside content</text>
-<text x="46" y="381" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">Web pages</text>
-<text x="46" y="402" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">Mail and files</text>
-<text x="46" y="423" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">Tool replies</text>
-<text x="46" y="444" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">Other agents</text>
-<rect x="260" y="240" width="740" height="560" rx="16" fill="#f7f9fc" stroke="#7d8ba1" stroke-width="2"/>
-<text x="284" y="272" font-size="14" font-weight="700" fill="#566275" text-anchor="start">AGENT SIDE</text>
-<text x="976" y="272" font-size="14" font-weight="400" fill="#566275" text-anchor="end">your process</text>
-<rect x="284" y="288" width="692" height="76" rx="10" fill="#ffffff" stroke="#1b2433" stroke-width="1.5"/>
-<text x="300" y="315" font-size="16" font-weight="700" fill="#1b2433" text-anchor="start">Your agent, unchanged</text>
-<text x="300" y="339" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">LangGraph middleware   ·   Google ADK plugin   ·   your own loop with Guard.run()</text>
-<path d="M630 364 V396" fill="none" stroke="#1b2433" stroke-width="2.2" marker-end="url(#k)"/>
-<text x="642" y="386" font-size="14" font-weight="400" fill="#566275" text-anchor="start">every tool call</text>
-<text x="284" y="414" font-size="16" font-weight="700" fill="#1b2433" text-anchor="start">Handfast SDK</text>
-<rect x="284" y="428" width="220" height="170" rx="10" fill="#fdf1ee" stroke="#b4402f" stroke-width="1.5"/>
-<text x="300" y="455" font-size="16" font-weight="700" fill="#b4402f" text-anchor="start">1  Hijacking</text>
-<text x="300" y="479" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">Origin label on each value</text>
-<text x="300" y="500" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">Handles hide raw text</text>
-<text x="300" y="521" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">Reader with no tools</text>
-<text x="300" y="542" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">Clean forks by code only</text>
-<text x="300" y="563" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">Tool pins</text>
-<rect x="520" y="428" width="220" height="170" rx="10" fill="#fdf6e6" stroke="#8a5a00" stroke-width="1.5"/>
-<text x="536" y="455" font-size="16" font-weight="700" fill="#8a5a00" text-anchor="start">2  Oversight</text>
-<text x="536" y="479" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">Charter: what was agreed</text>
-<text x="536" y="500" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">Approval cards</text>
-<text x="536" y="521" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">Call counts and totals</text>
-<text x="536" y="542" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">Required checks</text>
-<text x="536" y="563" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">Stop switch</text>
-<rect x="756" y="428" width="220" height="170" rx="10" fill="#eef5fc" stroke="#1f5fa8" stroke-width="1.5"/>
-<text x="772" y="455" font-size="16" font-weight="700" fill="#1f5fa8" text-anchor="start">3  Authorization</text>
-<text x="772" y="479" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">Signed grants (Ed25519)</text>
-<text x="772" y="500" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">Helpers get less, not more</text>
-<text x="772" y="521" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">Bound to one key</text>
-<text x="772" y="542" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">Bound to one receiver</text>
-<text x="772" y="563" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">Expiry</text>
-<path d="M394 598 V624" fill="none" stroke="#1b2433" stroke-width="2.2" marker-end="url(#k)"/>
-<path d="M630 598 V624" fill="none" stroke="#1b2433" stroke-width="2.2" marker-end="url(#k)"/>
-<path d="M866 598 V624" fill="none" stroke="#1b2433" stroke-width="2.2" marker-end="url(#k)"/>
-<rect x="284" y="628" width="692" height="76" rx="10" fill="#1b2433" stroke="#1b2433" stroke-width="1.5"/>
-<text x="630" y="659" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">One gate, fixed code, no model in the decision</text>
-<text x="630" y="686" font-size="15" font-weight="400" fill="#d5dce8" text-anchor="middle">allow    ·    ask a person    ·    hold    ·    deny</text>
-<path d="M630 704 V728" fill="none" stroke="#1b2433" stroke-width="2.2" marker-end="url(#k)"/>
-<rect x="284" y="732" width="692" height="50" rx="10" fill="#ffffff" stroke="#c9d1dd" stroke-width="1.5"/>
-<text x="300" y="763" font-size="15" font-weight="700" fill="#1b2433" text-anchor="start">Store</text>
-<text x="346" y="763" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">memory or SQLite</text>
-<text x="500" y="763" font-size="15" font-weight="700" fill="#1b2433" text-anchor="start">Receipts</text>
-<text x="570" y="763" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">each linked to the one before</text>
-<text x="790" y="763" font-size="15" font-weight="700" fill="#1b2433" text-anchor="start">Evidence</text>
-<text x="862" y="763" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">signed bundle</text>
-<rect x="1026" y="428" width="124" height="276" rx="10" fill="#fffdf5" stroke="#8a5a00" stroke-width="2"/>
-<text x="1088" y="456" font-size="14" font-weight="700" fill="#8a5a00" text-anchor="middle">ENVELOPE</text>
-<text x="1088" y="486" font-size="14" font-weight="400" fill="#1b2433" text-anchor="middle">action digest</text>
-<text x="1088" y="510" font-size="14" font-weight="400" fill="#1b2433" text-anchor="middle">origin labels</text>
-<text x="1088" y="534" font-size="14" font-weight="400" fill="#1b2433" text-anchor="middle">grants</text>
-<text x="1088" y="558" font-size="14" font-weight="400" fill="#1b2433" text-anchor="middle">approval</text>
-<text x="1088" y="582" font-size="14" font-weight="400" fill="#1b2433" text-anchor="middle">audience</text>
-<text x="1088" y="606" font-size="14" font-weight="400" fill="#1b2433" text-anchor="middle">time, nonce</text>
-<text x="1088" y="630" font-size="14" font-weight="400" fill="#1b2433" text-anchor="middle">signature</text>
-<text x="1088" y="668" font-size="12.5" font-weight="400" fill="#566275" text-anchor="middle">travels in the</text>
-<text x="1088" y="685" font-size="12.5" font-weight="400" fill="#566275" text-anchor="middle">request metadata</text>
-<rect x="1180" y="240" width="290" height="560" rx="16" fill="#f7f9fc" stroke="#7d8ba1" stroke-width="2"/>
-<text x="1200" y="272" font-size="14" font-weight="700" fill="#566275" text-anchor="start">RECEIVING SIDE</text>
-<rect x="1200" y="288" width="250" height="56" rx="10" fill="#edf8f1" stroke="#1d7048" stroke-width="1.5"/>
-<text x="1216" y="315" font-size="16" font-weight="700" fill="#1d7048" text-anchor="start">MCP server</text>
-<text x="1434" y="315" font-size="14" font-weight="400" fill="#1b2433" text-anchor="end">one middleware</text>
-<rect x="1200" y="354" width="250" height="56" rx="10" fill="#edf8f1" stroke="#1d7048" stroke-width="1.5" stroke-dasharray="6 4"/>
-<text x="1216" y="381" font-size="16" font-weight="700" fill="#1d7048" text-anchor="start">A2A agent</text>
-<text x="1434" y="381" font-size="14" font-weight="400" fill="#1b2433" text-anchor="end">one plugin</text>
-<rect x="1200" y="420" width="250" height="56" rx="10" fill="#edf8f1" stroke="#1d7048" stroke-width="1.5"/>
-<text x="1216" y="447" font-size="16" font-weight="700" fill="#1d7048" text-anchor="start">Gateway</text>
-<text x="1434" y="447" font-size="14" font-weight="400" fill="#1b2433" text-anchor="end">holds credentials</text>
-<path d="M1325 476 V500" fill="none" stroke="#1b2433" stroke-width="2.2" marker-end="url(#k)"/>
-<rect x="1200" y="504" width="250" height="200" rx="10" fill="#ffffff" stroke="#1d7048" stroke-width="1.5"/>
-<text x="1216" y="531" font-size="16" font-weight="700" fill="#1d7048" text-anchor="start">Verifier</text>
-<text x="1216" y="555" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">Who allowed it?</text>
-<text x="1216" y="576" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">Same action as signed?</text>
-<text x="1216" y="597" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">Inside every limit?</text>
-<text x="1216" y="618" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">Where did values come from?</text>
-<text x="1216" y="639" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">Checks run on this side?</text>
-<text x="1216" y="660" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">Used before? Stopped?</text>
-<path d="M1325 704 V728" fill="none" stroke="#1b2433" stroke-width="2.2" marker-end="url(#k)"/>
-<rect x="1200" y="732" width="250" height="50" rx="10" fill="#1d7048" stroke="#1d7048" stroke-width="1.5"/>
-<text x="1325" y="763" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle">Payment, mail, deploy</text>
-<path d="M976 666 H1022" fill="none" stroke="#1b2433" stroke-width="2.2" marker-end="url(#k)"/>
-<path d="M1150 604 H1196" fill="none" stroke="#1b2433" stroke-width="2.2" marker-end="url(#k)"/>
-<path d="M495 202 V236" fill="none" stroke="#1b2433" stroke-width="2.2" marker-end="url(#k)"/>
-<path d="M835 202 V236" fill="none" stroke="#1b2433" stroke-width="2.2" marker-end="url(#k)"/>
-<path d="M220 400 H256" fill="none" stroke="#b4402f" stroke-width="2.2" marker-end="url(#r)" stroke-dasharray="7 5"/>
-<text x="125" y="492" font-size="14" font-weight="400" fill="#b4402f" text-anchor="middle">marked untrusted</text>
-<path d="M980 155 H1325 V236" fill="none" stroke="#1b2433" stroke-width="2.2" marker-end="url(#k)" stroke-dasharray="7 5"/>
-<text x="1130" y="146" font-size="14" font-weight="400" fill="#566275" text-anchor="start">stop, trusted keys</text>
-<rect x="30" y="828" width="1440" height="92" rx="12" fill="#ffffff" stroke="#c9d1dd" stroke-width="1.5"/>
-<text x="50" y="858" font-size="16" font-weight="700" fill="#1b2433" text-anchor="start">Tools around it</text>
-<text x="50" y="892" font-size="15" font-weight="700" fill="#1b2433" text-anchor="start">Command line</text>
-<text x="162" y="892" font-size="15" font-weight="400" fill="#1b2433" text-anchor="start">init, doctor, parked, stop, bundle, verify</text>
-<text x="500" y="892" font-size="15" font-weight="700" fill="#1b2433" text-anchor="start">Manifests</text>
-<text x="586" y="892" font-size="15" font-weight="400" fill="#1b2433" text-anchor="start">ready for 10 kinds of tool</text>
-<text x="860" y="892" font-size="15" font-weight="700" fill="#1b2433" text-anchor="start">Test suite</text>
-<text x="944" y="892" font-size="15" font-weight="400" fill="#1b2433" text-anchor="start">466 decisions, 188 cases</text>
-<text x="1180" y="892" font-size="15" font-weight="700" fill="#1b2433" text-anchor="start">Protocol draft 0.3</text>
-<text x="1320" y="892" font-size="15" font-weight="400" fill="#1b2433" text-anchor="start">PROTOCOL.md</text>
-<text x="40" y="956" font-size="17" font-weight="700" fill="#1b2433" text-anchor="start">MCP connects agents to tools.   A2A connects agents to each other.   Handfast carries what an agent is allowed to do.</text>
-<line x1="1180" y1="950" x2="1220" y2="950" stroke="#1d7048" stroke-width="2" stroke-dasharray="6 4"/>
-<text x="1230" y="955" font-size="14" font-weight="400" fill="#566275" text-anchor="start">experimental</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1130" role="img" aria-label="Handfast architecture: the line you add, the options and functions for each of the three problems, and the checks on the receiving side" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif"><defs><marker id="k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1b2433"/></marker><marker id="r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b4402f"/></marker></defs>
+<rect x="0" y="0" width="1600" height="1190" rx="0" fill="#ffffff" stroke="#ffffff" stroke-width="1.5"/>
+<text x="40" y="52" font-size="30" font-weight="700" fill="#1b2433" text-anchor="start">Handfast architecture: what you can use</text>
+<text x="40" y="80" font-size="16" font-weight="400" fill="#566275" text-anchor="start">Add one line, set the options you need, and go deeper with the functions behind it.</text>
+<text x="40" y="122" font-size="14" font-weight="700" fill="#5b3fa0" text-anchor="start">1  ADD ONE LINE</text>
+<rect x="40" y="134" width="290" height="66" rx="10" fill="#f4f0fc" stroke="#5b3fa0" stroke-width="1.5"/>
+<text x="54" y="158" font-size="15" font-weight="700" fill="#5b3fa0" text-anchor="start">LangGraph</text>
+<text x="54" y="184" font-size="13.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">middleware=[Handfast()]</text>
+<rect x="345" y="134" width="270" height="66" rx="10" fill="#f4f0fc" stroke="#5b3fa0" stroke-width="1.5"/>
+<text x="359" y="158" font-size="15" font-weight="700" fill="#5b3fa0" text-anchor="start">Google ADK</text>
+<text x="359" y="184" font-size="13.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">plugins=[Handfast()]</text>
+<rect x="630" y="134" width="360" height="66" rx="10" fill="#f4f0fc" stroke="#5b3fa0" stroke-width="1.5"/>
+<text x="644" y="158" font-size="15" font-weight="700" fill="#5b3fa0" text-anchor="start">MCP client</text>
+<text x="644" y="184" font-size="13.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">Client(url, middleware=[Handfast()])</text>
+<rect x="1005" y="134" width="280" height="66" rx="10" fill="#f4f0fc" stroke="#5b3fa0" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="1019" y="158" font-size="15" font-weight="700" fill="#5b3fa0" text-anchor="start">A2A sender</text>
+<text x="1019" y="184" font-size="13.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">sequential(Handfast(url))</text>
+<rect x="1300" y="134" width="260" height="66" rx="10" fill="#f4f0fc" stroke="#5b3fa0" stroke-width="1.5"/>
+<text x="1314" y="158" font-size="15" font-weight="700" fill="#5b3fa0" text-anchor="start">Your own loop</text>
+<text x="1314" y="184" font-size="13.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">Guard(charter, tools)</text>
+<path d="M577 200 V230" fill="none" stroke="#1b2433" stroke-width="2.2" marker-end="url(#k)"/>
+<rect x="40" y="234" width="1085" height="676" rx="16" fill="#f7f9fc" stroke="#7d8ba1" stroke-width="2"/>
+<text x="62" y="266" font-size="14" font-weight="700" fill="#5b3fa0" text-anchor="start">2  SET YOUR RULES</text>
+<text x="208" y="266" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">Handfast(reads=…, allow=…, total=…)</text>
+<text x="1104" y="266" font-size="14" font-weight="400" fill="#566275" text-anchor="end">your agent’s process</text>
+<rect x="60" y="284" width="342" height="372" rx="10" fill="#fdf1ee" stroke="#b4402f" stroke-width="1.5"/>
+<text x="76" y="312" font-size="18" font-weight="700" fill="#b4402f" text-anchor="start">Hijacking</text>
+<text x="386" y="312" font-size="13.5" font-weight="400" fill="#566275" text-anchor="end">where each value came from</text>
+<text x="76" y="340" font-size="11.5" font-weight="700" fill="#566275" text-anchor="start">OPTIONS</text>
+<text x="76" y="364" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">trusted=[…]</text>
+<text x="218" y="364" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">replies that are your own</text>
+<text x="76" y="389" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">outside=True</text>
+<text x="218" y="389" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">writer is not the owner</text>
+<line x1="76" y1="486" x2="386" y2="486" stroke="#b4402f" stroke-opacity=".35"/>
+<text x="76" y="510" font-size="11.5" font-weight="700" fill="#566275" text-anchor="start">FUNCTIONS TO GO DEEPER</text>
+<text x="76" y="535" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">guard.observe()</text>
+<text x="254" y="535" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">mark outside text</text>
+<text x="76" y="560" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">guard.handle()</text>
+<text x="254" y="560" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">hide a raw value</text>
+<text x="76" y="585" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">guard.fork()</text>
+<text x="254" y="585" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">clean side task</text>
+<text x="76" y="610" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">QuarantinedReader()</text>
+<text x="254" y="610" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">reads, has no tools</text>
+<text x="76" y="635" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">guard.observe_tool()</text>
+<text x="254" y="635" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">spot a change</text>
+<rect x="411" y="284" width="342" height="372" rx="10" fill="#fdf6e6" stroke="#8a5a00" stroke-width="1.5"/>
+<text x="427" y="312" font-size="18" font-weight="700" fill="#8a5a00" text-anchor="start">Oversight</text>
+<text x="737" y="312" font-size="13.5" font-weight="400" fill="#566275" text-anchor="end">what you agreed to</text>
+<text x="427" y="340" font-size="11.5" font-weight="700" fill="#566275" text-anchor="start">OPTIONS</text>
+<text x="427" y="364" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">total={…}</text>
+<text x="569" y="364" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">the most it may use</text>
+<text x="427" y="389" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">times={…}</text>
+<text x="569" y="389" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">how often it may run</text>
+<text x="427" y="414" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">ask=function</text>
+<text x="569" y="414" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">your own yes/no screen</text>
+<text x="427" y="439" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">max_asks=50</text>
+<text x="569" y="439" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">then it is on hold</text>
+<text x="427" y="464" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">plugin.stop(id)</text>
+<text x="569" y="464" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">nothing more runs</text>
+<line x1="427" y1="486" x2="737" y2="486" stroke="#8a5a00" stroke-opacity=".35"/>
+<text x="427" y="510" font-size="11.5" font-weight="700" fill="#566275" text-anchor="start">FUNCTIONS TO GO DEEPER</text>
+<text x="427" y="535" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">Charter.draft()</text>
+<text x="605" y="535" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">ask before it starts</text>
+<text x="427" y="560" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">guard.approve()</text>
+<text x="605" y="560" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">yes to one action</text>
+<text x="427" y="585" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">guard.check()</text>
+<text x="605" y="585" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">a test that must pass</text>
+<text x="427" y="610" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">guard.on_ask()</text>
+<text x="605" y="610" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">where questions go</text>
+<text x="427" y="635" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">guard.stop()</text>
+<text x="605" y="635" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">stop a task or helper</text>
+<rect x="762" y="284" width="342" height="372" rx="10" fill="#eef5fc" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="778" y="312" font-size="18" font-weight="700" fill="#1f5fa8" text-anchor="start">Authorization</text>
+<text x="1088" y="312" font-size="13.5" font-weight="400" fill="#566275" text-anchor="end">what it may do</text>
+<text x="778" y="340" font-size="11.5" font-weight="700" fill="#566275" text-anchor="start">OPTIONS</text>
+<text x="778" y="364" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">reads=[…]</text>
+<text x="920" y="364" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">run without a question</text>
+<text x="778" y="389" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">allow={…}</text>
+<text x="920" y="389" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">act inside your limits</text>
+<text x="778" y="414" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">never=[…]</text>
+<text x="920" y="414" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">never run</text>
+<text x="778" y="439" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">to=… keys=…</text>
+<text x="920" y="439" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">sign each MCP call</text>
+<line x1="778" y1="486" x2="1088" y2="486" stroke="#1f5fa8" stroke-opacity=".35"/>
+<text x="778" y="510" font-size="11.5" font-weight="700" fill="#566275" text-anchor="start">FUNCTIONS TO GO DEEPER</text>
+<text x="778" y="535" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">guard.delegate()</text>
+<text x="956" y="535" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">a helper gets less</text>
+<text x="778" y="560" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">issue_grant()</text>
+<text x="956" y="560" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">sign what you allow</text>
+<text x="778" y="585" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">seal()</text>
+<text x="956" y="585" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">sign one action</text>
+<text x="778" y="610" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">Signer · Trust</text>
+<text x="956" y="610" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">keys you trust</text>
+<rect x="60" y="672" width="1044" height="48" rx="10" fill="#ffffff" stroke="#c9d1dd" stroke-width="1.5"/>
+<text x="76" y="702" font-size="15" font-weight="700" fill="#1b2433" text-anchor="start">Limits for allow</text>
+<text x="200" y="702" font-size="14.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">&quot;value&quot; · [&quot;a&quot;, &quot;b&quot;] · max_() · min_() · under() · starts() · any_() · open_()</text>
+<path d="M577 720 V744" fill="none" stroke="#1b2433" stroke-width="2.2" marker-end="url(#k)"/>
+<rect x="60" y="748" width="1044" height="60" rx="10" fill="#1b2433" stroke="#1b2433" stroke-width="1.5"/>
+<text x="577" y="775" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">One gate, fixed code, no model in the decision</text>
+<text x="577" y="798" font-size="15" font-weight="400" fill="#d5dce8" text-anchor="middle">allow    ·    ask a person    ·    hold    ·    deny</text>
+<path d="M577 808 V828" fill="none" stroke="#1b2433" stroke-width="2.2" marker-end="url(#k)"/>
+<rect x="60" y="832" width="1044" height="60" rx="10" fill="#ffffff" stroke="#c9d1dd" stroke-width="1.5"/>
+<text x="76" y="868" font-size="15" font-weight="700" fill="#1b2433" text-anchor="start">Look back</text>
+<text x="166" y="857" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">plugin.guard(id)</text>
+<text x="166" y="879" font-size="13.5" font-weight="400" fill="#566275" text-anchor="start">the record of a conversation</text>
+<text x="392" y="857" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">.receipts()</text>
+<text x="392" y="879" font-size="13.5" font-weight="400" fill="#566275" text-anchor="start">every decision</text>
+<text x="530" y="857" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">.parked()</text>
+<text x="530" y="879" font-size="13.5" font-weight="400" fill="#566275" text-anchor="start">what was refused</text>
+<text x="670" y="857" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">.report()</text>
+<text x="670" y="879" font-size="13.5" font-weight="400" fill="#566275" text-anchor="start">what is still open</text>
+<text x="820" y="857" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">store=&quot;sqlite:///…&quot;</text>
+<text x="820" y="879" font-size="13.5" font-weight="400" fill="#566275" text-anchor="start">keep it after a restart</text>
+<rect x="1150" y="560" width="112" height="250" rx="10" fill="#fffdf5" stroke="#8a5a00" stroke-width="2"/>
+<text x="1206" y="586" font-size="13.5" font-weight="700" fill="#8a5a00" text-anchor="middle">ENVELOPE</text>
+<text x="1206" y="614" font-size="14" font-weight="400" fill="#1b2433" text-anchor="middle">action</text>
+<text x="1206" y="637" font-size="14" font-weight="400" fill="#1b2433" text-anchor="middle">origin labels</text>
+<text x="1206" y="660" font-size="14" font-weight="400" fill="#1b2433" text-anchor="middle">grants</text>
+<text x="1206" y="683" font-size="14" font-weight="400" fill="#1b2433" text-anchor="middle">approval</text>
+<text x="1206" y="706" font-size="14" font-weight="400" fill="#1b2433" text-anchor="middle">receiver</text>
+<text x="1206" y="729" font-size="14" font-weight="400" fill="#1b2433" text-anchor="middle">time, nonce</text>
+<text x="1206" y="752" font-size="14" font-weight="400" fill="#1b2433" text-anchor="middle">signature</text>
+<text x="1206" y="783" font-size="12" font-weight="400" fill="#566275" text-anchor="middle">in the request</text>
+<text x="1206" y="798" font-size="12" font-weight="400" fill="#566275" text-anchor="middle">metadata</text>
+<path d="M1104 778 H1146" fill="none" stroke="#1b2433" stroke-width="2.2" marker-end="url(#k)"/>
+<path d="M1262 690 H1286" fill="none" stroke="#1b2433" stroke-width="2.2" marker-end="url(#k)"/>
+<rect x="1290" y="234" width="270" height="676" rx="16" fill="#f7f9fc" stroke="#7d8ba1" stroke-width="2"/>
+<text x="1306" y="266" font-size="14" font-weight="700" fill="#5b3fa0" text-anchor="start">3  CHECK IT AGAIN</text>
+<text x="1306" y="286" font-size="13.5" font-weight="400" fill="#566275" text-anchor="start">on the service that acts</text>
+<rect x="1304" y="300" width="242" height="172" rx="10" fill="#edf8f1" stroke="#1d7048" stroke-width="1.5"/>
+<text x="1318" y="326" font-size="15" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1d7048" text-anchor="start">HandfastServer(name)</text>
+<text x="1318" y="346" font-size="13.5" font-weight="400" fill="#566275" text-anchor="start">one line in MCP or A2A</text>
+<text x="1318" y="372" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">trust=…</text>
+<text x="1422" y="372" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">keys you trust</text>
+<text x="1318" y="396" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">reads=[…]</text>
+<text x="1422" y="396" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">MCP: only reads</text>
+<text x="1318" y="420" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">uses=file</text>
+<text x="1422" y="420" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">remember proofs</text>
+<text x="1318" y="444" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">.stop(task)</text>
+<text x="1422" y="444" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">refuse the rest</text>
+<rect x="1304" y="484" width="242" height="196" rx="10" fill="#edf8f1" stroke="#1d7048" stroke-width="1.5"/>
+<text x="1318" y="510" font-size="15" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1d7048" text-anchor="start">Verifier(name, trust)</text>
+<text x="1318" y="530" font-size="13.5" font-weight="400" fill="#566275" text-anchor="start">behind it, for any service</text>
+<text x="1318" y="556" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">status=…</text>
+<text x="1428" y="556" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">is it still wanted?</text>
+<text x="1318" y="580" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">checks=…</text>
+<text x="1428" y="580" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">your own tests</text>
+<text x="1318" y="604" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">manifests=…</text>
+<text x="1428" y="604" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">your tools</text>
+<text x="1318" y="628" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">approvers=…</text>
+<text x="1428" y="628" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">who approves</text>
+<text x="1318" y="652" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">.check(…)</text>
+<text x="1428" y="652" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">yes or no</text>
+<rect x="1304" y="692" width="242" height="124" rx="10" fill="#edf8f1" stroke="#1d7048" stroke-width="1.5"/>
+<text x="1318" y="718" font-size="15" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1d7048" text-anchor="start">Gateway(verifier)</text>
+<text x="1318" y="738" font-size="13.5" font-weight="400" fill="#566275" text-anchor="start">holds the credentials</text>
+<text x="1318" y="764" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">.register()</text>
+<text x="1428" y="764" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">add a tool</text>
+<text x="1318" y="788" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">.call()</text>
+<text x="1428" y="788" font-size="14" font-weight="400" fill="#1b2433" text-anchor="start">run it once</text>
+<path d="M1425 816 V836" fill="none" stroke="#1b2433" stroke-width="2.2" marker-end="url(#k)"/>
+<rect x="1304" y="840" width="242" height="52" rx="10" fill="#1d7048" stroke="#1d7048" stroke-width="1.5"/>
+<text x="1425" y="872" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle">Payment, mail, deploy</text>
+<rect x="40" y="930" width="1520" height="104" rx="12" fill="#ffffff" stroke="#c9d1dd" stroke-width="1.5"/>
+<text x="60" y="960" font-size="16" font-weight="700" fill="#1b2433" text-anchor="start">Command line</text>
+<text x="180" y="960" font-size="14" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#566275" text-anchor="start">handfast …</text>
+<text x="60" y="992" font-size="14.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">init</text>
+<text x="60" y="1014" font-size="14" font-weight="400" fill="#566275" text-anchor="start">make keys</text>
+<text x="210" y="992" font-size="14.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">doctor</text>
+<text x="210" y="1014" font-size="14" font-weight="400" fill="#566275" text-anchor="start">check the setup</text>
+<text x="410" y="992" font-size="14.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">manifest</text>
+<text x="410" y="1014" font-size="14" font-weight="400" fill="#566275" text-anchor="start">describe a tool</text>
+<text x="620" y="992" font-size="14.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">parked</text>
+<text x="620" y="1014" font-size="14" font-weight="400" fill="#566275" text-anchor="start">allow one refused action</text>
+<text x="880" y="992" font-size="14.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">stop</text>
+<text x="880" y="1014" font-size="14" font-weight="400" fill="#566275" text-anchor="start">stop a task</text>
+<text x="1060" y="992" font-size="14.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">bundle</text>
+<text x="1060" y="1014" font-size="14" font-weight="400" fill="#566275" text-anchor="start">write the evidence</text>
+<text x="1280" y="992" font-size="14.5" font-weight="600" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" fill="#1b2433" text-anchor="start">verify</text>
+<text x="1280" y="1014" font-size="14" font-weight="400" fill="#566275" text-anchor="start">check the evidence</text>
+<text x="40" y="1074" font-size="17" font-weight="700" fill="#1b2433" text-anchor="start">MCP connects agents to tools.   A2A connects agents to each other.   Handfast carries what an agent is allowed to do.</text>
+<text x="40" y="1104" font-size="14.5" font-weight="400" fill="#566275" text-anchor="start">The options in part 2 work in LangGraph, Google ADK and the MCP client. A2A takes keys=, messages= and hours=. Signing with to= and keys= is in the MCP client; the LangGraph and ADK plugins do not sign yet.</text>
+<line x1="1390" y1="1069" x2="1430" y2="1069" stroke="#5b3fa0" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="1440" y="1074" font-size="14" font-weight="400" fill="#566275" text-anchor="start">experimental</text>
 </svg>

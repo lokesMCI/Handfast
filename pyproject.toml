@@ -1,6 +1,6 @@
 [project]
 name = "handfast"
-version = "0.2.1"
+version = "0.2.2"
 description = "Make your AI agent safer with one line: a plugin for LangGraph, Google ADK, MCP and A2A. The agent safety protocol."
 dynamic = ["readme"]
 requires-python = ">=3.12"

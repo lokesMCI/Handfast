@@ -100,3 +100,49 @@ def test_every_readme_diagram_has_its_picture_for_pypi() -> None:
     named = re.findall(r"<!-- diagram: ([\w-]+) -->\n```mermaid\n", text)
     assert len(named) == text.count("```mermaid")
     assert sorted(named) == sorted(p.stem for p in (root / "docs/diagrams").glob("*.png"))
+
+
+def test_every_name_in_the_architecture_picture_exists() -> None:
+    """The picture lists what people can use, so a renamed option or function must fail here."""
+    import inspect
+    import re
+    from html import unescape
+
+    import handfast
+    from handfast.a2a import Handfast as A2aHandfast
+    from handfast.a2a import HandfastServer as A2aServer
+    from handfast.authorization import issue_grant
+    from handfast.cli.main import main
+    from handfast.gateway import Gateway
+    from handfast.hijacking import QuarantinedReader
+    from handfast.mcp import Handfast, HandfastServer
+    from handfast.plug import Plug
+    from handfast.profiles.envelope import seal
+    from handfast.verifier import Verifier
+
+    svg = (Path(__file__).parents[1] / "docs/architecture.svg").read_text()
+    code = [unescape(x) for x in re.findall(r'font-family="ui-mono[^>]*>([^<]*)<', svg)]
+    text = "\n".join(code)
+    assert len(code) > 50
+    classes = [Plug, Handfast, A2aHandfast, HandfastServer, A2aServer, Verifier]
+    options = {p for c in classes for p in inspect.signature(c.__init__).parameters}
+    assert set(re.findall(r"(\w+)=", text)) - {"middleware", "plugins"} <= options
+    assert all(hasattr(handfast.Guard, n) for n in re.findall(r"guard\.(\w+)", text))
+    assert all(hasattr(Plug, n) for n in re.findall(r"plugin\.(\w+)", text))
+    methods = set(re.findall(r"^\.(\w+)\(", text, re.M))
+    assert methods == {"receipts", "parked", "report", "stop", "check", "register", "call"}
+    for owner, names in (
+        (handfast.Guard, ("receipts", "parked", "report")),
+        (HandfastServer, ("stop",)),
+        (A2aServer, ("stop",)),
+        (Verifier, ("check",)),
+        (Gateway, ("register", "call")),
+    ):
+        assert all(hasattr(owner, n) for n in names)
+    assert all(hasattr(handfast, n) for n in [*re.findall(r"\b(\w+_)\(\)", text), "Signer", "Trust"])
+    known = {f.__name__ for f in (issue_grant, seal, QuarantinedReader)}
+    assert set(re.findall(r"^(\w+)\(\)$", text, re.M)) == known and hasattr(handfast.Charter, "draft")
+    for command in re.findall(r"^(?:init|doctor|manifest|parked|stop|bundle|verify)$", text, re.M):
+        with pytest.raises(SystemExit) as stop:
+            main([command, "--help"])
+        assert stop.value.code == 0

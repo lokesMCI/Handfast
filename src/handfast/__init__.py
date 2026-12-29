@@ -16,7 +16,7 @@ from handfast.core.objects import (
 )
 from handfast.guard import Call, Guard, Handle, Result, load_manifests
 
-__version__ = "0.2.1"
+__version__ = "0.2.2"
 from handfast.oversight.charter import Charter, Draft
 from handfast.oversight.signing import Signer, Trust
 
