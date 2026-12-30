@@ -12,7 +12,7 @@ It plans freely. It acts only within what you agreed to.
 ![python](https://img.shields.io/badge/python-3.12%2B-blue)
 [![licence](https://img.shields.io/badge/licence-Apache--2.0-blue)](LICENSE)
 
-[Architecture](#architecture-what-you-can-use) · [Three problems](#three-problems-one-line) · [Add it in one line](#add-it-in-one-line) · [Quick start](#quick-start) · [Other agents](#other-agents) · [Why not middleware?](#why-not-just-use-middleware) · [Guide](docs/guide.md)
+[Three problems](#three-problems-one-line) · [Architecture](#architecture-how-it-works) · [Add it in one line](#add-it-in-one-line) · [Quick start](#quick-start) · [Other agents](#other-agents) · [Why not middleware?](#why-not-just-use-middleware) · [Guide](docs/guide.md)
 
 </div>
 
@@ -24,7 +24,13 @@ values? Is the running total still within the limit? You are asked only when the
 
 It does not judge what the model writes, only what it does. [Exactly what it sees and what it does not](docs/other-agents.md).
 
-## Architecture: what you can use
+## Three problems, one line
+
+[![The three problems. 1 Hijacking: text in a web page, a mail or a file steers your agent, so Handfast tracks origin. 2 Oversight: people click yes to everything or find out too late, so Handfast keeps to your agreement. 3 Authorization: nobody can tell who allowed the agent to do this, so Handfast adds authority.](docs/problems.svg)](#each-problem-up-close)
+
+**One line of code covers all three** in LangGraph and Google ADK. [See each problem up close](#each-problem-up-close).
+
+## Architecture: how it works
 
 [![Handfast architecture: the line you add, the options and functions for each of the three problems, and the checks on the receiving side](docs/architecture.svg)](docs/architecture.md)
 
@@ -47,13 +53,7 @@ flowchart LR
     S --> E(["Payment, mail, deploy"])
 ```
 
-## Three problems, one line
-
-| | What goes wrong | What Handfast adds |
-|---|---|---|
-| **1. Hijacking** | Text in a web page, a mail or a file steers the agent | **Origin.** Where each value came from: you, your code, or outside |
-| **2. Oversight** | People click yes to everything, or find out too late | **Agreement.** Your limits, running totals, approval of one exact action, a stop |
-| **3. Authorization** | The next agent or service cannot tell who allowed what | **Authority.** Only what you allowed may act. With [signing](#going-further-proof-that-others-can-check) on, others can check it |
+## Each problem, up close
 
 ### 1. Hijacking: outside text cannot pick who gets paid
 
