@@ -1,6 +1,6 @@
 [project]
 name = "handfast"
-version = "0.3.0"
+version = "0.3.1"
 description = "Turn your LangGraph or Google ADK agent into a controlled agent with one line. The agent safety protocol."
 dynamic = ["readme"]
 requires-python = ">=3.12"
